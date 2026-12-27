@@ -37,6 +37,11 @@ test('si un partido se jugó en el otro campo, se cambia ese y el de la otra vue
   assert.deepEqual(M.cruza(filas, R, { aclarado: [kr(v)] }).dudas, {}, 'confirmado uno, valen los dos'); assert.deepEqual(M.cruza(filas, lee(lista()), { aclarado: [kr(v)] }).gira.sort(), C.gira, 'y aunque La Mina no lo diga');
   const T = l => Object.fromEntries(l.map(([j, , , a, x, y, b]) => [`${j}-${[a, b].sort()}`, x === null ? '' : a < b ? `${x}-${y}` : `${y}-${x}`])); assert.deepEqual(T(J), T(filas), 'los goles siguen siendo de cada uno');
 });
+test('si La Mina cambia de campo la ida y se olvida de la vuelta, o al revés, manda la ida', () => {
+  const v = partidos.find(p => p.x !== null && p.x !== p.y), w = partidos.find(p => p.a === v.b && p.b === v.a), nada = { gira: [], solo: {}, horas: {}, dudas: {} }, R = lee(lista({ [k(w)]: { gir: true } })); assert.ok(v.j < w.j && R[k(w)].gir);
+  assert.deepEqual(M.cruza(filas, R), nada, 'la ida está igual en las dos webs'); assert.deepEqual(M.cruza(filas, lee(lista({ [k(v)]: { gir: true } }))).gira.sort(), [k(v), k(w)].sort());
+  delete R[k(v)]; assert.deepEqual(M.cruza(filas, R).gira.sort(), [k(v), k(w)].sort(), 'si allí no está la ida, vale la vuelta'); assert.deepEqual(M.cruza(filas, lee(lista({ [k(v)]: { gir: true } })), { aclarado: [k(v)] }), nada, 'y si alguien confirma que estaba bien, no se toca');
+});
 test('lo que falta se coge de La Mina: resultados acabados y horas de verdad', () => {
   const n = partidos.filter(p => p.x === null && partidos.filter(o => o.j === p.j && o.f === p.f && o.h === '12:00').length > 5), [p, q, r, z] = n;
   const R = lee(lista({ [k(p)]: { x: 1, y: 2, h: '16:00' }, [k(q)]: { x: 0, y: 0, h: '22:00' }, [k(r)]: { h: '17:15' }, [k(z)]: { h: '12:00' } })), C = M.cruza(filas, R, { ahora: `${p.f} 23:00` });
