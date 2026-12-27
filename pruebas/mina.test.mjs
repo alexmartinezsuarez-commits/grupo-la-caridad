@@ -12,6 +12,7 @@ const marcados = Object.fromEntries(ids.map(i => [i, partidos.reduce((a, p) => a
 
 test('cada nombre de La Mina va a su equipo y los de otras categorías no se cuelan', () => {
   const q = M.nombres(EQ); for (const i of ids) { assert.equal(q(EQUIPO[i]), i); assert.equal(q(EQ[i].n), i); }
+  for (const t of ['CD Rai\u0301ces', 'CD Ra\u0131\u0301ces', 'CD Raíces\u200b', 'CD\u00a0RAÍCES']) assert.equal(q(t), 'rai', escape(t));
   for (const t of ['Club Hispano', 'Barcia CF', 'La Caridad CF B', 'Marino de Luanco', 'UD Salas B', 'Jornada 3', 'vs', '12:00', 'Real', '']) assert.equal(q(t), null, t);
 });
 for (const forma of [1, 2, 3]) test(`los resultados y las horas se leen enteros (forma ${forma})`, () => {
