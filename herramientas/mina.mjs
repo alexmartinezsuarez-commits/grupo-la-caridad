@@ -69,7 +69,13 @@ const minuto = (f, h) => Date.parse(`${f}T${h}:00Z`) / 6e4;
 export function cruza(filas, R, { ahora = enMadrid(), aclarado = [] } = {}) {
   const o = { gira: [], solo: {}, horas: {}, dudas: {} }, doce = {}, ya = minuto(...ahora.split(' ')), sabe = new Set(aclarado), par = (a, b) => [a, b].sort().join('-'), seguros = new Set(aclarado.filter(t => !t.includes(' ')).map(t => par(...t.split('-').slice(1))));
   for (const [j, f, h] of filas) if (h === '12:00') doce[`${j} ${f}`] = (doce[`${j} ${f}`] || 0) + 1;
-  const vuelta = new Set(filas.filter(([j, , , a, , , b]) => R[`${j}-${a}-${b}`]?.gir || sabe.has(`${j}-${b}-${a}`)).map(l => par(l[3], l[6]))); // si cambia uno, cambian los dos: cada equipo juega una vez en casa
+  // Cada equipo juega una vez en casa, así que si se cambia un partido se cambian los dos, y dice cómo son el de la ida. El de la
+  // vuelta solo cuenta si allí no está el otro: a veces cambian uno y no se acuerdan del segundo. Lo confirmado va por delante
+  const vuelta = new Set(), visto = new Set(seguros);
+  for (const [j, , , a, , , b] of [...filas].sort((p, q) => p[0] - q[0])) {
+    const k = par(a, b), m = R[`${j}-${a}-${b}`]; if (sabe.has(`${j}-${b}-${a}`)) vuelta.add(k);
+    if (m && !visto.has(k)) { visto.add(k); if (m.gir) vuelta.add(k); }
+  }
   for (let [j, f, h, a, x, y, b] of filas) {
     const antes = `${j}-${a}-${b}`, m = R[antes], g = vuelta.has(par(a, b)), d = {}; let mx = m?.x ?? null, my = m?.y ?? null;
     if (g) { o.gira.push(antes); [a, b, x, y, mx, my] = [b, a, y, x, my, mx]; } if (!m) continue; const id = `${j}-${a}-${b}`, dia = m.f || f;
