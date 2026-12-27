@@ -50,6 +50,11 @@ test('La Mina puede no tener puestas todas las jornadas, pero sí los partidos j
   const hasta = j => M.resultados(M.trozos(paginaResultados().split(`<h2>Jornada ${j + 1}</h2>`)[0]), EQ, filas), R = hasta(17);
   assert.equal(Object.keys(R).length, 136); assert.deepEqual(M.cruza(filas, R), { gira: [], solo: {}, horas: {}, dudas: {} }); assert.throws(() => hasta(10), /solo se reconocen 80 de 240 partidos, por jornadas 1:8 2:8 .*10:8$/);
 });
+test('si La Mina cambia el nombre de un equipo, o de dos, se reconocen igual', () => {
+  const con = (...l) => { let h = paginaResultados(); for (const [a, b] of l) h = h.replaceAll(EQUIPO[a], b); return M.resultados(M.trozos(h.replaceAll('</section>', '<p>Ver la jornada</p></section>')), EQ, filas); };
+  assert.deepEqual(con(['rai', 'Raíces de Arriba']), lee(lista())); assert.deepEqual(con(['tap', 'At. Tapiego'], ['bar', 'Filial de Barcia']), lee(lista()));
+  assert.throws(() => M.resultados(M.trozos(paginaResultados().replaceAll(/CD Raíces|Salas CD|UD Castros|Boal CF|Podes CF/g, 'Otro')), EQ, filas), /solo se reconocen/, 'si no se sabe quién es quién, no vale');
+});
 test('los goleadores se reparten por equipos, de más a menos', () => {
   const G = M.goleadores(filasDe(jugadores()), EQ, marcados); for (const i of ids) { const l = G[i] || []; assert.equal(l.reduce((a, x) => a + x[1], 0), marcados[i]); assert.ok(l.every((x, k) => !k || l[k - 1][1] >= x[1])); }
 });
@@ -57,7 +62,7 @@ test('una lista de goleadores que no cuadra se descarta', () => {
   const l = filasDe(jugadores()), G = M.goleadores(l, EQ, marcados);
   assert.throws(() => M.goleadores(l.map(([t, g]) => [[t[0], 'Navia CF'], g]), EQ, marcados), /no se entiende/); // otra categoría
   assert.throws(() => M.goleadores(l.map(([t, g]) => [t, g + 9]), EQ, marcados), /le salen/); assert.throws(() => M.goleadores(l.slice(0, 5), EQ, marcados), /no se entiende/);
-  assert.throws(() => M.goleadores(l.map(([t], k) => [t, 1]), EQ, marcados, G), /había/);
+  assert.throws(() => M.goleadores(l.map(([t], k) => [t, 1]), EQ, marcados, G), /había/); assert.throws(() => M.goleadores(l.filter(([t]) => t[1] !== EQUIPO.boa), EQ, marcados, G), /no sale nadie de Boal/);
   const x = M.goleadores([...l, [['<img src=x onerror=alert(1)>', EQUIPO.tap], 1], [['Pepe', EQUIPO.tap], 1.5]], EQ, marcados); assert.ok(!JSON.stringify(x).includes('<'));
 });
 test('quien se da de baja en La Mina desaparece también de aquí', () => {
