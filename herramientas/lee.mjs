@@ -5,7 +5,8 @@ const MES = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, se
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', ndash: '–', mdash: '—', middot: '·', lsquo: '‘', rsquo: '’' };
 export const letras = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (t, n) => ENT[n.toLowerCase()] ?? t);
 export const texto = html => letras(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ').trim();
-export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[‘’'"«»“”`´.]/g, '').replace(/\s+/g, ' ').trim();
+// Sin acentos, mayúsculas, comillas ni caracteres invisibles. La «í» puede venir hecha con una i sin punto y un acento aparte
+export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]|\p{Cf}/gu, '').replace(/ı/g, 'i').toLowerCase().replace(/[‘’'"«»“”`´.]/g, '').replace(/\s+/g, ' ').trim();
 const entero = v => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return Number.isInteger(n) && n >= 0 && n < 60 ? n : null; };
 
 /* ---------- partidos de la API ---------- */
