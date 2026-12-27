@@ -22,8 +22,8 @@ export const trozos = html => letras(html.replace(/<!--[\s\S]*?-->/g, '').replac
 export const porJornadas = o => { const c = {}; for (const k in o) { const j = k.split('-')[0]; c[j] = (c[j] || 0) + 1; } return Object.entries(c).map(([j, n]) => `${j}:${n}`).join(' '); };
 // filas: las de partidos.json. Devuelve { '13-tap-esp': { x, y, f, h, gir } }, con los goles en el orden de aquí;
 // `gir` dice que allí el partido está con el local y el visitante al revés
-export function resultados(T, equipos, filas) {
-  const quien = nombres(equipos), pares = {}, o = {}, año = +filas[0][1].slice(0, 4); let j = 0, m = null, rotulo = false;
+function empareja(T, quien, filas) {
+  const pares = {}, o = {}, año = +filas[0][1].slice(0, 4); let j = 0, m = null, rotulo = false;
   for (const [n, , , a, , , b] of filas) pares[`${n}-${a}-${b}`] = pares[`${n}-${b}-${a}`] = { id: `${n}-${a}-${b}`, a };
   const cierra = () => {
     const c = m, p = c?.b && pares[`${j}-${c.a}-${c.b}`]; m = null; if (!p) return;
@@ -39,10 +39,21 @@ export function resultados(T, equipos, filas) {
     if (!e) { if (m) (m.b ? m.cola : m.medio).push(t); continue; }
     if (m && !m.b) { if (e !== m.a) m.b = e; } else if (!m || m.cola.length || e !== m.b) { cierra(); m = { a: e, medio: [], cola: [] }; }
   }
-  cierra(); for (const k in o) if (!o[k]) delete o[k];
+  cierra(); for (const k in o) if (!o[k]) delete o[k]; return o;
+}
+export function resultados(T, equipos, filas) {
+  const quien = nombres(equipos), de = new Map(T.map(t => [t, quien(t)])), lee = otros => empareja(T, t => otros[t] ?? de.get(t), filas), cuantos = o => Object.keys(o).length; let o = lee({}), llaman = {};
   // Tienen que estar casi todos los que ya se han jugado; de los que quedan, basta con las jornadas que esa web tenga puestas
-  const n = Object.keys(o).length, hechos = filas.filter(l => l[4] !== null), leidos = hechos.filter(l => o[`${l[0]}-${l[3]}-${l[6]}`]).length;
-  if (n < 8 || leidos < hechos.length * .9) throw new Error(`solo se reconocen ${n} de ${filas.length} partidos${n ? `, por jornadas ${porJornadas(o)}` : ''}`);
+  const hechos = filas.filter(l => l[4] !== null).map(l => `${l[0]}-${l[3]}-${l[6]}`), vale = () => cuantos(o) >= 8 && hechos.filter(k => o[k]).length >= hechos.length * .9;
+  // Si a un equipo lo llaman de otra manera, no sale en ningún partido y descoloca los que van detrás en cada jornada. Su nombre es
+  // el texto repetido con el que más partidos cuadran. Vale para uno o dos equipos a la vez
+  const sin = Object.keys(equipos).filter(e => !Object.keys(o).some(k => k.includes(`-${e}`)));
+  if (!vale() && sin.length && sin.length < 3) {
+    const veces = {}; for (const t of T) if (t.length < 40 && /\p{L}{3}/u.test(t) && !de.get(t)) veces[t] = (veces[t] || 0) + 1;
+    const prueba = (k, otros) => { if (k < sin.length) { for (const t in veces) if (veces[t] > 9 && !otros[t]) prueba(k + 1, { ...otros, [t]: sin[k] }); return; } const p = lee(otros); if (cuantos(p) > cuantos(o)) { o = p; llaman = otros; } };
+    prueba(0, {}); if (vale()) for (const t in llaman) console.log(`La Mina llama «${t}» a ${equipos[llaman[t]].c}`);
+  }
+  if (!vale()) throw new Error(`solo se reconocen ${cuantos(o)} de ${filas.length} partidos${cuantos(o) ? `, por jornadas ${porJornadas(o)}` : ''}`);
   return o;
 }
 
@@ -84,6 +95,7 @@ export function goleadores(filas, equipos, marcados, antes = null) {
   }
   const n = Object.values(o).flat().length; if (n < 16 || Object.keys(o).length < 12 || raras > n / 10) throw new Error(`la lista no se entiende: ${n} jugadores de ${Object.keys(o).length} equipos y ${raras} filas raras`);
   for (const e in o) { const s = suma({ e: o[e] }); if (s > marcados[e] + 2) throw new Error(`a ${equipos[e].c} le salen ${s} goles y lleva ${marcados[e]}`); o[e].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')); }
+  const vacios = Object.keys(antes || {}).filter(e => antes[e].length > 2 && !o[e]); if (vacios.length) throw new Error(`no sale nadie de ${vacios.map(e => equipos[e].c).join(' ni de ')}`);
   if (antes && suma(o) < suma(antes) * .8) throw new Error(`había ${suma(antes)} goles repartidos y ahora ${suma(o)}`); // que falte alguno es normal: La Mina quita a quien se lo pide
   return Object.fromEntries(Object.keys(equipos).filter(e => o[e]).map(e => [e, o[e]]));
 }
