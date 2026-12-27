@@ -29,13 +29,14 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Todo automático: nada que haya que apuntar, pegar o mandar cada semana.
 - No le gusta ver lo mismo en dos sitios.
 - Los resultados, siempre con los mismos colores: verde, ganado; amarillo, empatado; rojo, perdido.
-- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y la tira de escudos, sin título; al pie no hay enlaces a otras páginas.
+- El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie no hay enlaces a otras páginas.
 - Botón de tema claro u oscuro arriba a la derecha.
 - En la clasificación, los cinco últimos resultados por colores al lado del nombre. La vista normal es la que hay: probó una más apretada con todas las cifras y le gustaba más esta. Lo demás sale con el botón «Vista extendida».
 - En Inicio, las tarjetas de todo el equipo, sin señalar a ningún jugador.
 - Al añadir la web al móvil sale el logo que mandó (`web/img/app-*.png`); en la pestaña del navegador, el escudo.
 - Quitado a petición suya, y no se vuelve a poner:
   - el dibujo de la portería con los goles, «Dónde se esperan más goles», «El resultado que más se repite», «Marcan los dos», «Tres o más», «Todos los cruces» y la página «Datos y método»;
+  - la tira de escudos de arriba, en el móvil y en el ordenador;
   - la pestaña Récords: de ella quedan las rachas más largas, en «Rachas»;
   - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
   - en Goles, los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando».

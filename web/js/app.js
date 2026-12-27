@@ -1,6 +1,6 @@
 // Arranque, rutas y acciones.
 import { S, N, pon, sigue, guarda, jornada, pron, nom, alDia } from './liga.js';
-import { simbolos, escudo, usaOficiales } from './escudos.js';
+import { simbolos, usaOficiales } from './escudos.js';
 import { tinte, icono, oscuro } from './piezas.js';
 import { monta, globos } from './graficos.js';
 import { ui, ganchos, marca, marcas, ponMarcas } from './ui.js';
@@ -22,7 +22,6 @@ let ahora = null, vuelo = null;
 function marco() {
   $('#nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${t}</a>`).join('');
   $('#pie-nav').innerHTML = NAV.map(([k, t, h]) => `<a href="#${h}" data-nav="${k}">${icono(k)}${t}</a>`).join('');
-  $('#tira').innerHTML = `${S.tabla.map(r => `<a href="#equipo-${r.id}" data-eq="${r.id}" data-vuela aria-label="${nom(r.id)}" title="${nom(r.id)}">${escudo(r.id, 28)}</a>`).join('')}`;
   $('#cuando').textContent = alDia() ? `Datos del ${alDia()}.` : '';
   raiz.style.setProperty('--yo', S.yo === 'car' ? 'var(--rojo)' : tinte(S.yo));
 }
@@ -32,12 +31,11 @@ function leer() {
   const t = decodeURIComponent(location.hash.slice(1)), k = t.indexOf('-'), n = k < 0 ? t : t.slice(0, k), a = k < 0 ? '' : t.slice(k + 1);
   return Object.hasOwn(PAGINAS, n) ? { n, a, t } : { n: 'inicio', a: '', t: '' };
 }
-function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true],#tira [aria-current]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
+function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 function pinta(r) {
   const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r;
   $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); document.title = r.n === 'inicio' ? 'Grupo de La Caridad' : `${v.titulo} | Grupo de La Caridad`;
   for (const a of $$('[data-nav]')) if (a.dataset.nav === v.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  for (const a of $$('#tira [data-eq]')) if (a.dataset.eq === v.eq) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   centra();
 }
 // Vuelve a pintar lo mismo sin mover la página ni perder el foco
@@ -121,7 +119,6 @@ export async function arranca(extra) {
   }
   usaOficiales(window.LIGA?.oficiales || S.oficiales); $('#simbolos').innerHTML = simbolos();
   marco(); tema(); pinta(leer()); globos(); if (history.state?.y) scrollTo(0, history.state.y);
-  new ResizeObserver(([e]) => raiz.style.setProperty('--cab', `${e.target.offsetWidth}px`)).observe($('.cabecera')); // en el móvil, los botones de arriba van al final de la tira de escudos
   history.scrollRestoration = 'manual';
   addEventListener('hashchange', () => va(history.state?.y || 0)); // al volver atrás, a la altura en la que estaba
   const colores = () => { marco(); tema(); repinta(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colores); new MutationObserver(colores).observe(raiz, { attributeFilter: ['data-theme'] });

@@ -54,28 +54,16 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* ---------- marco ---------- */
 .marco { background: var(--piz); color: var(--cal); }
 .ancho { max-width: 1200px; margin-inline: auto; padding-inline: var(--lado); }
-/* en el móvil arriba solo va la tira de escudos: la cabecera son los botones de su derecha, y el menú está abajo */
-/* en el iPhone, la web añadida al inicio lleva un difuminado del sistema que baja unos 20 px más que la barra de la hora: los escudos empiezan debajo */
+/* en el móvil arriba solo va el botón del tema: el menú está abajo */
+/* en el iPhone, la web añadida al inicio lleva un difuminado del sistema que baja algo más que la barra de la hora: el botón va debajo */
 :root { --techo: env(safe-area-inset-top, 0px); }
-@supports (-webkit-touch-callout: none) { :root { --techo: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 20px)); } }
-.cabecera { position: absolute; top: var(--techo); right: 0; z-index: 3; background: var(--piz0); }
-.cabecera .ancho { display: flex; align-items: center; height: 54px; padding-inline: 0 4px; }
+@supports (-webkit-touch-callout: none) { :root { --techo: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 12px)); } }
+.cabecera { padding-top: var(--techo); }
+.cabecera .ancho { display: flex; align-items: center; justify-content: flex-end; padding-inline: 0 4px; }
 .cabecera nav, #tema span { display: none; }
 .icono { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radio); color: var(--cal); }
 .icono svg, .pie-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* --n: los escudos que caben enteros; al deslizar, la tira se para siempre en uno entero */
-.tira { --n: 6; background: var(--piz0); padding-top: var(--techo); }
-.tira .ancho { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 0; margin-inline: calc(var(--lado) - 9px) var(--cab, 48px); }
-.tira a { flex: 0 0 calc(100% / var(--n)); scroll-snap-align: start; display: grid; place-items: center; height: 54px; position: relative; }
-.tira a::after { content: ''; position: absolute; inset: auto 6px 0; height: 3px; background: transparent; }
-.tira a[aria-current]::after { background: var(--cal); }
-@media (min-width: 370px) { .tira { --n: 7; } }
-@media (min-width: 412px) { .tira { --n: 8; } }
-@media (min-width: 480px) { .tira { --n: 9; } }
-@media (min-width: 560px) { .tira { --n: 11; } }
-@media (min-width: 640px) { .tira { --n: 13; } }
-@media (min-width: 760px) { .tira { --n: 16; } }
-.tira .ancho::-webkit-scrollbar, .fichas::-webkit-scrollbar, .pest::-webkit-scrollbar { display: none; }
+.fichas::-webkit-scrollbar, .pest::-webkit-scrollbar { display: none; }
 
 /* título de página */
 .titulo { background: var(--piz); color: var(--cal); position: relative; overflow: hidden; }
@@ -365,13 +353,11 @@ abbr { text-decoration: none; }
   :root { --lado: 24px; }
   body { padding-bottom: 0; }
   .pie-nav { display: none; }
-  .cabecera { position: static; background: var(--piz); }
-  .cabecera .ancho { height: auto; min-height: 60px; gap: 14px; padding-inline: var(--lado); }
+  .cabecera .ancho { min-height: 60px; gap: 14px; padding-inline: var(--lado); }
   .cabecera nav { display: flex; gap: 4px; margin-left: -14px; flex: 1; }
   #tema { display: flex; align-items: center; gap: 8px; width: auto; padding: 0 12px; margin-right: -12px; font-weight: 650; color: #ccd7de; } #tema span { display: inline; } #tema svg { width: 20px; height: 20px; } #tema:hover { color: #fff; }
   .cabecera nav a { min-height: 44px; padding: 0 14px; display: flex; align-items: center; font-weight: 650; color: #ccd7de; border-radius: var(--radio); }
   .cabecera nav a[aria-current] { color: #fff; box-shadow: inset 0 -3px 0 #fff; border-radius: 0; }
-  .tira { padding-top: 0; } .tira .ancho { margin-inline: auto; padding-inline: calc(var(--lado) - 9px); } .tira a { height: 62px; }
   .cuerpo { padding: 24px var(--lado) 48px; gap: 20px; }
   .cuerpo.dos { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); align-items: start; }
   .cuerpo.par { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
@@ -397,7 +383,7 @@ abbr { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 ::view-transition-group(escudo) { animation-duration: .32s; animation-timing-function: var(--sube); }
-@media print { .pie-nav, .tira, .cabecera, .fin, .bots { display: none; } .panel { break-inside: avoid; } }
+@media print { .pie-nav, .cabecera, .fin, .bots { display: none; } .panel { break-inside: avoid; } }
 
 /* las camisetas, tendidas */
 .tendal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 0; }
