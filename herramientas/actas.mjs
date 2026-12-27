@@ -62,22 +62,23 @@ export function encaja(acta, p) {
 }
 
 /* ---------- con red ---------- */
-// La página da una sesión en la primera visita y la pide en las demás. A veces contesta vacío: se prueba otra vez con más calma
-const PAUSA = +(process.env.PAUSA ?? 2500); let sesion = '';
+// La página da una sesión en la primera visita y la pide en las demás. Si se le pide
+// mucho seguido contesta vacío: por eso va una cada diez segundos, y si pasa se espera un poco y, si no, se deja para otra pasada
+const PAUSA = +(process.env.PAUSA ?? 10000); let sesion = '';
 async function pagina(url) {
   for (let k = 1; ; k++) {
-    await espera(PAUSA * k); let u = url, r;
+    await espera(k === 1 ? PAUSA : PAUSA * 4); let u = url, r;
     for (let s = 0; s < 5; s++) {
       r = await fetch(u, { redirect: 'manual', headers: { 'user-agent': UA, accept: 'text/html', ...(sesion && { cookie: sesion }) }, signal: AbortSignal.timeout(45000) });
       const c = r.headers.getSetCookie().map(x => x.split(';')[0]); if (c.length) sesion = c.join('; '); if (r.status < 300 || r.status > 399) break; u = new URL(r.headers.get('location'), u).href;
     }
     const t = r.ok ? new TextDecoder('latin1').decode(await r.arrayBuffer()) : ''; if (t.length > 500) return t;
-    if (k === 3) throw new Error(r.ok ? 'contesta vacío' : `contesta ${r.status}`);
+    if (k === 2) throw new Error(r.ok ? 'contesta vacío' : `contesta ${r.status}`);
   }
 }
 const DIA = 864e5, V = 2; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
 // antes: { mirado: { jornada: día }, partidos: { id: acta } }. Pide solo las que faltan, las más nuevas primero y con un tope en cada pasada
-export async function pideActas(partidos, equipos, antes, { tope = 40, hoy = Date.now(), aviso = () => {} } = {}) {
+export async function pideActas(partidos, equipos, antes, { tope = 30, hoy = Date.now(), aviso = () => {} } = {}) {
   const o = { v: V, mirado: antes?.v === V ? { ...antes.mirado } : {}, partidos: { ...antes?.partidos } }, nuevas = [], falta = p => !o.partidos[p.id]?.g || o.partidos[p.id].v !== V, jug = partidos.filter(p => p.x !== null); let n = 0, fallos = 0;
   for (const j of [...new Set(jug.filter(falta).map(p => p.j))].sort((a, b) => b - a)) {
     const l = jug.filter(p => p.j === j && falta(p)), reciente = l.some(p => hoy - Date.parse(p.f) < 10 * DIA); if (n >= tope) break;
@@ -88,7 +89,7 @@ export async function pideActas(partidos, equipos, antes, { tope = 40, hoy = Dat
       try {
         const e = encaja(leeActa(await pagina(ACTA(q.c)), equipos), p); if (!e) { aviso(`Acta de ${p.id}: no se entiende`); continue; } if (!e.g) aviso(`Acta de ${p.id}: los goles no son los del marcador`);
         const v = { v: V, n: q.c, ...e }; if (JSON.stringify(v) !== JSON.stringify(o.partidos[p.id])) { o.partidos[p.id] = v; nuevas.push(p.id); }
-      } catch (e) { aviso(`Acta de ${p.id}: ${e.message}`); quedan = true; if (++fallos === 3) return { actas: o, nuevas }; } // si no quiere contestar, no se insiste
+      } catch (e) { aviso(`Acta de ${p.id}: ${e.message}`); quedan = true; if (++fallos === 2) return { actas: o, nuevas }; } // si no quiere contestar, no se insiste
     }
     if (!quedan) o.mirado[j] = new Date(hoy).toISOString().slice(0, 10);
   }

@@ -24,7 +24,7 @@ Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez c
 
 - [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
 - [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
-- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con pausas y con un tope de cuarenta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
+- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con diez segundos entre una y otra y con un tope de treinta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
 
 Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
 
