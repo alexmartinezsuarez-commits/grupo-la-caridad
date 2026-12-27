@@ -4,7 +4,7 @@ import { esc, panel } from '../piezas.js';
 import { escudo } from '../escudos.js';
 
 const min = m => `${Math.floor(m)}${m % 1 ? `+${Math.round(m % 1 * 100)}` : ''}'`;
-const BALON = '<svg class="balon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 7.2 4.6 3.3-1.8 5.4H9.2l-1.8-5.4z"/></svg>';
+const BALON = '<svg class="balon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path class="cos" d="M12.0 8.0L12.0 4.6M14.9 3.5L19.2 6.6M15.8 10.8L19.0 9.7M21.0 12.2L19.4 17.2M14.4 15.2L16.3 18.0M14.6 20.6L9.4 20.6M9.6 15.2L7.7 18.0M4.6 17.2L3.0 12.2M8.2 10.8L5.0 9.7M4.8 6.6L9.1 3.5"/><path d="M12.0 8.0L15.8 10.8L14.4 15.2L9.6 15.2L8.2 10.8zM12.0 4.6L14.9 3.5L14.8 1.6A10.8 10.8 0 0 0 9.2 1.6L9.1 3.5zM19.0 9.7L21.0 12.2L22.8 11.4A10.8 10.8 0 0 0 21.1 6.1L19.2 6.6zM16.3 18.0L14.6 20.6L15.9 22.1A10.8 10.8 0 0 0 20.4 18.8L19.4 17.2zM7.7 18.0L4.6 17.2L3.6 18.8A10.8 10.8 0 0 0 8.1 22.1L9.4 20.6zM5.0 9.7L4.8 6.6L2.9 6.1A10.8 10.8 0 0 0 1.2 11.4L3.0 12.2z"/></svg>';
 const cab = p => `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>`;
 const fuente = A => `<p class="nota">Del acta de la <a href="https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&amp;CodActa=${A.n}&amp;cod_acta=${A.n}" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`;
 

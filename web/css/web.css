@@ -193,7 +193,7 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .hechos b { font-weight: 750; } .hechos small { font-size: 13px; color: var(--suave); }
 .hechos .gol { background: var(--papel2); border-radius: var(--radio); margin-block: 3px; } .hechos .gol > div { padding-inline: 10px; } .hechos .gol .m { color: var(--tinta); }
 .hechos .tan { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 850; font-stretch: 110%; } .hechos .s1 .tan { flex-direction: row-reverse; }
-.balon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; } .balon path { fill: currentColor; stroke: none; }
+.balon { width: 22px; height: 22px; flex: none; } .balon circle { fill: #fff; stroke: #15202a; stroke-width: 1.4; } .balon path { fill: #15202a; } .balon .cos { fill: none; stroke: #15202a; stroke-width: 1.2; }
 .hechos .tar { display: inline-block; width: 10px; height: 14px; border-radius: 2px; margin-right: 7px; vertical-align: -2px; background: var(--empata); } .hechos .tar.r { background: var(--pierde); }
 .cam { display: grid; } .cam + .cam { margin-top: 5px; } .cam .sa { color: var(--suave); font-size: 14px; }
 .cam .en::before, .cam .sa::before { content: '↑'; color: var(--gana); font-weight: 800; margin-right: 5px; } .cam .sa::before { content: '↓'; color: var(--pierde); }
