@@ -1,6 +1,7 @@
 // La plantilla de cada equipo y la página de cada jugador. Todo sale de las actas de la federación.
 import { S, N, nom, nomT, n1, plural } from '../liga.js';
-import { esc, panel, insignia, cifras, frasesHtml, gep } from '../piezas.js';
+import { esc, panel, insignia, frasesHtml, gep, tinte } from '../piezas.js';
+import { camiseta } from '../camisetas.js';
 import { escudo } from '../escudos.js';
 import { jugadores } from '../jugadores.js';
 import { ui } from '../ui.js';
@@ -19,9 +20,20 @@ export function plantilla(i) {
   return panel.o(3)('Plantilla', `<div class="lista">${l.slice(0, n).map(filaJug).join('')}</div>${n < l.length ? `<div class="bots"><button class="bot sec" data-pltodos>Ver los ${l.length}</button></div>` : ''}${fuente(i)}`);
 }
 
+/* ---------- los totales, cada uno con su dibujo ---------- */
+const trazo = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const LISTA = trazo('<rect x="5" y="5" width="14" height="16" rx="1.5"/><path d="M9 6.5v-3h6v3zM8.5 13.5l2.5 2.5 4.5-5"/>'), CAMPO = trazo('<rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M12 5v14M2.5 9H6v6H2.5M21.5 9H18v6h3.5"/><circle cx="12" cy="12" r="2.4"/>');
+const RELOJ = trazo('<circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.5 2.5h5M12 2.5V5"/>'), CAMBIO = trazo('<path class="en" d="M7.5 20V5M3.5 9l4-4 4 4"/><path class="sa" d="M16.5 4v15M12.5 15l4 4 4-4"/>');
+const dato = (dibujo, v, t) => `<div class="${v === 0 ? 'cero' : ''}"><span class="dib">${dibujo}</span><span><b>${v}</b><span>${t}</span></span></div>`;
+function totales(j) {
+  const p = Math.min(100, Math.round(100 * j.min / (90 * conFicha(j.e).length || 1)));
+  return `<div class="datos">${`<div class="ancha"><span class="dib">${RELOJ}</span><span><b>${miles(j.min)}</b><span>${j.min === 1 ? 'minuto' : 'minutos'}, el ${p} % de los de su equipo</span><i class="via" aria-hidden="true"><i style="width:${p}%;background:${tinte(j.e)}"></i></i></span></div>`}
+  ${dato(LISTA, j.conv, j.conv === 1 ? 'vez convocado' : 'veces convocado')}${dato(CAMPO, j.pj, j.pj === 1 ? 'partido jugado' : 'partidos jugados')}${dato(camiseta(j.e, 38), j.tit, 'de titular')}${dato(CAMBIO, deBanquillo(j), 'desde el banquillo')}</div>
+  <div class="datos tres">${dato(BALON, j.g, j.g === 1 ? 'gol' : 'goles')}${dato('<i class="tar"></i>', j.am, j.am === 1 ? 'amarilla' : 'amarillas')}${dato('<i class="tar r"></i>', j.ro, j.ro === 1 ? 'expulsión' : 'expulsiones')}</div>`;
+}
 function detalles(j) {
-  const o = [], t = j.l.filter(m => m.tit), r = k => t.filter(m => m.res === k).length, posibles = 90 * conFicha(j.e).length;
-  if (j.pj) o.push([`${Math.round(100 * j.min / posibles)} %`, 'de los minutos de su equipo'], [Math.round(j.min / j.pj), 'minutos de media cuando juega']);
+  const o = [], t = j.l.filter(m => m.tit), r = k => t.filter(m => m.res === k).length;
+  if (j.pj) o.push([Math.round(j.min / j.pj), 'minutos de media cuando juega']);
   if (j.g) o.push([Math.round(j.min / j.g), `minutos por gol${j.pen ? `; ${j.pen === j.g ? (j.g === 1 ? 'fue de penalti' : 'todos de penalti') : `${j.pen} de penalti`}` : ''}`]);
   if (j.pp) o.push([j.pp, j.pp === 1 ? 'gol en propia puerta' : 'goles en propia puerta']);
   if (t.length) o.push([r('G'), `${r('G') === 1 ? 'victoria' : 'victorias'} cuando sale de titular, con ${plural(r('E'), 'empate', 'empates')} y ${plural(r('P'), 'derrota', 'derrotas')}`]);
@@ -42,7 +54,7 @@ export function jugador(arg) {
   };
   const html = `${insignia(i, `<h1>${esc(j.n)}</h1><p><a href="#equipo-${i}">${nomT(i)}</a>${j.d ? `, dorsal ${j.d}` : ''}.</p>${aviso ? `<p><b>${aviso}</b></p>` : ''}`)}
 <div class="cuerpo dos"><div class="col">
-  ${panel('Esta temporada', `${cifras([[j.conv, j.conv === 1 ? 'vez convocado' : 'veces convocado'], [j.pj, j.pj === 1 ? 'partido jugado' : 'partidos jugados'], [j.tit, 'de titular'], [deBanquillo(j), 'desde el banquillo'], [miles(j.min), 'minutos'], [j.g, j.g === 1 ? 'gol' : 'goles'], [j.am, j.am === 1 ? 'amarilla' : 'amarillas'], [j.ro, j.ro === 1 ? 'expulsión' : 'expulsiones']])}${fuente(i)}`)}
+  ${panel('Esta temporada', `${totales(j)}${fuente(i)}`)}
   ${j.pj ? panel('En detalle', frasesHtml(detalles(j))) : ''}
 </div><div class="col">
   ${panel('Partido a partido', `<div class="lista">${ps.map(fila).join('')}</div>`)}

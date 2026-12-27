@@ -195,6 +195,13 @@ select, input[type=search] { width: 100%; min-height: 48px; font-size: 16px; pad
 .hechos .tan { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 850; font-stretch: 110%; } .hechos .s1 .tan { flex-direction: row-reverse; }
 .balon { width: 22px; height: 22px; flex: none; } .balon circle { fill: #fff; stroke: #15202a; stroke-width: 1.4; } .balon path { fill: #15202a; } .balon .cos { fill: none; stroke: #15202a; stroke-width: 1.2; }
 .onces a { display: flex; align-items: center; min-height: 40px; } .onces ul + ul a { justify-content: flex-end; }
+.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .datos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .datos .ancha { grid-column: 1 / -1; }
+.datos > div { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px; border-radius: var(--radio); background: var(--papel2); }
+.datos b { display: block; font-size: 28px; line-height: 1.05; font-weight: 820; font-stretch: 112%; letter-spacing: -.02em; } .datos b + span { display: block; font-size: 14px; line-height: 1.25; color: var(--suave); margin-top: 2px; }
+.datos .dib { display: grid; place-items: center; height: 40px; } .datos .dib svg { width: 36px; height: 36px; } .datos .tar { width: 24px; height: 34px; border-radius: 4px; margin: 0; transform: rotate(8deg); }
+.ico { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .ico .en { stroke: var(--gana); stroke-width: 2.4; } .ico .sa { stroke: var(--pierde); stroke-width: 2.4; }
+.datos.tres > div { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding-inline: 4px; } .datos .cero .dib { opacity: .35; } .datos .cero b { color: var(--suave); }
+.datos .via { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--linea); overflow: hidden; } .datos .via i { display: block; height: 100%; border-radius: 4px; background: var(--yo); }
 .juga { grid-template-columns: 26px minmax(0, 1fr) auto; } .juga .dor { font-size: 15px; font-weight: 750; color: var(--suave); text-align: center; }
 .hizo { display: flex; align-items: center; gap: 7px; } .hizo .tan { display: flex; align-items: center; gap: 3px; } .hizo .tar { margin: 0; } .fuera .q, .fuera .hizo { color: var(--suave); }
 .cartas { display: flex; gap: 12px; font-weight: 800; font-size: 17px; font-stretch: 108%; } .cartas .tar { margin-right: 6px; }
