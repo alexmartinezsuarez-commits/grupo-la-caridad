@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const busca = () => { for (const c of [process.env.CHROME, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].filter(Boolean)) { try { return execFileSync('which', [c]).toString().trim(); } catch { /* el siguiente */ } } return null; };
+// En Windows y en Mac se busca donde se instala; en Linux, por su nombre
+const { env, platform } = process, DONDE = { win32: [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean).map(d => path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')), darwin: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'] }[platform];
+export const busca = () => {
+  if (DONDE) return [env.CHROME, ...DONDE].find(f => f && fs.existsSync(f)) ?? null;
+  for (const c of [env.CHROME, 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].filter(Boolean)) { try { return execFileSync('which', [c]).toString().trim(); } catch { /* el siguiente */ } } return null;
+};
 export async function abre(ancho, alto) {
   const exe = busca(); if (!exe) return null;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chrome-')), p = spawn(exe, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--remote-debugging-port=0', `--user-data-dir=${dir}`, `--window-size=${Math.max(ancho, 600)},${Math.max(alto, 600)}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
