@@ -8,7 +8,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 
 ## Qué tiene
 
-- **Inicio**: el próximo partido, la clasificación y cómo llega el equipo. Se puede poner cualquier otro equipo en la portada.
+- **Inicio**: el próximo partido, la clasificación, la jornada y los titulares. Se puede poner cualquier otro equipo en la portada.
 - **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
 - **Estadísticas**: goles de cada equipo, goleadores del grupo, las rachas más largas partido a partido y tarjetas.
