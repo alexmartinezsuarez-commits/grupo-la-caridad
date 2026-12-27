@@ -2,12 +2,14 @@
 // Uso: node herramientas/comprueba.mjs [ancho]
 import { sirve } from './sirve.mjs';
 import { abre } from './chrome.mjs';
-import { datos } from './comun.mjs';
+import { datos, leeJson } from './comun.mjs';
 import * as L from '../web/js/liga.js';
 
 L.pon({ ...datos(), prevision: null }); const { S, N, IDS } = L, ancho = +(process.argv[2] || 390), s = await sirve(0), c = await abre(ancho, 844);
 if (!c) { console.log('::warning::No hay Chrome: no se han podido abrir las páginas.'); s.cierra(); process.exit(0); }
 const j = S.partidos.filter(N.jugado), q = S.partidos.filter(p => !N.jugado(p)), P = ['', 'partidos', `partidos-j${S.ult}`, 'partidos-j1', 'partidos-j30', 'partidos-car', ...[j[0], j[j.length - 1], q[0], q[q.length - 1]].filter(Boolean).map(p => `partido-${p.id}`), 'tabla', 'evolucion', 'equipos', 'campos', ...IDS.map(i => `equipo-${i}`), 'goles', 'goleadores', 'rachas', 'tarjetas', 'prevision', 'animar', 'quiniela', 'comparar', 'comparar-tap', 'no-existe'];
+// Tres jugadores: el primero de un acta, el último y uno que no existe, que lleva a la portada
+const uno = Object.values(leeJson('actas.json', { partidos: {} }).partidos).find(A => A.v >= 3); if (uno) P.push(`jugador-${uno.l[0][0][0][2]}`, `jugador-${uno.l[1].flat().at(-1)[2]}`, 'jugador-1');
 const mal = [];
 try {
   await c.va(s.url); for (let k = 0; k < 100 && !await c.evalua('!!document.querySelector("#vista section")'); k++) await new Promise(r => setTimeout(r, 100));

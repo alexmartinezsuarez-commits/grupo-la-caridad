@@ -9,13 +9,15 @@ import { partidos } from './paginas/partidos.js';
 import { partido } from './paginas/partido.js';
 import { tabla, evolucion } from './paginas/tabla.js';
 import { equipos, campos, equipo } from './paginas/equipos.js';
+import { jugador } from './paginas/jugador.js';
 import { goles, rachas, vTarjetas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
 import { goleadores, listaGoleadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
-export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, goles, goleadores, rachas, tarjetas: vTarjetas, prevision, animar, quiniela, comparar };
+export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, tarjetas: vTarjetas, prevision, animar, quiniela, comparar };
 const NAV = [['inicio', 'Inicio', ''], ['partidos', 'Partidos', 'partidos'], ['tabla', 'Tabla', 'tabla'], ['goles', 'Estadísticas', 'goles'], ['prevision', 'Previsión', 'prevision'], ['equipos', 'Equipos', 'equipos']];
+const CON_ACTAS = ['partido', 'equipo', 'jugador'];
 let ahora = null, vuelo = null;
 
 /* ---------- marco ---------- */
@@ -33,7 +35,7 @@ function leer() {
 }
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 function pinta(r) {
-  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (r.n === 'partido' && !actas) pideActas();
+  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (CON_ACTAS.includes(r.n) && !actas) pideActas();
   $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); document.title = r.n === 'inicio' ? 'Grupo de La Caridad' : `${v.titulo} | Grupo de La Caridad`;
   for (const a of $$('[data-nav]')) if (a.dataset.nav === v.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   centra();
@@ -80,6 +82,7 @@ document.addEventListener('click', e => {
   if (d.metrica) { ui.metrica = d.metrica; $$('[data-metrica]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lista-goles').innerHTML = listaGoles(); return centra(); }
   if (d.gole != null || 'goltodos' in d) { if (d.gole != null) ui.golE = d.gole; else ui.golTodos = true; $$('[data-gole]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gole === ui.golE)); $('#lista-gol').innerHTML = listaGoleadores(); return centra(); }
   if (d.tare != null || 'tartodos' in d) { if (d.tare != null) ui.tarE = d.tare; else ui.tarTodos = true; $$('[data-tare]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tare === ui.tarE)); $('#lista-tar').innerHTML = listaTarjetas(); return centra(); }
+  if ('pltodos' in d) { ui.plTodos = true; return repinta(); }
   if (d.qj) { ui.qj = +d.qj; ahora = { ...ahora, a: '' }; return repinta(); }
   if (d.marca) { marca(d.p, d.marca); const m = marcas()[d.p]; $$(`[data-p="${d.p}"]`).forEach(x => x.setAttribute('aria-pressed', x.dataset.marca === m)); return setTimeout(actualizaQ, 30); }
   if (d.rellena) { const M = { ...marcas() }; jornada(+d.rellena).filter(p => !N.jugado(p)).forEach(p => { M[p.id] ||= pron(p).fav; }); ponMarcas(M); ganchos.guardaMarcas?.(M, `${d.rellena}-`); return repinta(); }
@@ -98,11 +101,11 @@ document.addEventListener('change', e => {
 /* ---------- datos ---------- */
 let visto = Date.now();
 export async function trae() { const r = await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
-// Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en el primer partido jugado
+// Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en el primer partido, equipo o jugador
 let actas = null;
 function pideActas() {
   if (window.LIGA || !S.conActa.size) return;
-  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = d.partidos; }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (ahora?.n === 'partido') repinta(); });
+  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = d.partidos; }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (CON_ACTAS.includes(ahora?.n)) repinta(); });
 }
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 6e5) return; visto = Date.now();

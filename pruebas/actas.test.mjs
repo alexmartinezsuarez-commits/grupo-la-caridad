@@ -3,10 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actasDe, leeActa, encaja } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
+import { jugadores } from '../web/js/jugadores.js';
 import { leeJson } from '../herramientas/comun.mjs';
 
 const EQ = leeJson('equipos.json'), once = l => Array.from({ length: 11 }, (_, k) => [k + 1, `INVENTADO ${'ABCDEFGHIJK'[k]}${l}, PEPE`]);
-const jug = l => `<table>${l.map(([n, q]) => `<tr onclick="x"><td width="1%">${n}</td><td><img src="data:x" class=fotojug /></td><td> ${q} </td></tr>`).join('')}</table>`;
+const id = (l, n, q) => (/Z,/.test(l[0]?.[1]) ? 200 : 100) + n; // la ficha de cada uno
+const jug = l => `<table>${l.map(([n, q]) => `<tr onclick="location.href='NFG_EstadisticasJugador?cod_primaria=3&jugador=${id(l, n, q)}&codacta=1';"><td width="1%">${n}</td><td><img src="data:x" class=fotojug /></td><td> ${q} </td></tr>`).join('')}</table>`;
 const lado = (club, tit, sup, cam = '', tar = '') => `<div class=number style="x">${club}</div> <div class=desc><h5><strong>Titulares</strong></h5>${jug(tit)}<h5><strong>Suplentes</strong></h5>${jug(sup)}<h5><strong>Cuerpo T&eacute;cnico</strong></h5><table><tr><td>Entrenador: </td><td>OTRO, UNO</td></tr></table><h4>Sustituciones</h4>${cam}<h4>Tarjetas</h4>${tar}</div>`;
 const gol = (m, q, t = 'Gol normal') => `<tr><td nowrap><strong><a class="img lgol" title="${t}"><i></i></a> <i><span style="display:none;">7</span></i> - <i></i></strong></td><td><span class=font-blue>(${m})</span> ${q} </td></tr>`;
 const A = once('X'), B = once('Z'), cambio = `<table><tr><td>15</td><td>SUPLENTE DE LA TORRE, ANA</td><td><i class="fa fa-arrow-left"></i></td></tr><tr><td>2</td><td><p><span class=font-blue>(60')</span> ${A[1][1]} </p></td><td><i class="fa fa-arrow-right"></i></td></tr></table>`;
@@ -23,12 +25,20 @@ test('cada acta va con el local de antes y el visitante de después', () => {
 });
 test('el acta da goles, cambios, tarjetas y alineaciones', () => {
   const e = encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'his', x: 2, y: 1 });
-  assert.deepEqual(e.g, [[45.02, 1, 'Pepe Inventado', ''], [50, 0, 'Ana Suplente', 'p'], [80, 0, 'Pepe Inventado', 'o']]);
-  assert.deepEqual(e.c, [[60, 0, 'Ana Suplente', 'Pepe Inventado']]); assert.deepEqual(e.t, [[70, 1, 'r', 'Pepe Inventado'], [90.03, 0, 'a', 'Pepe Inventado']]);
+  assert.deepEqual(e.g, [[45.02, 1, 'Pepe Inventado', '', 209], [50, 0, 'Ana Suplente', 'p', 115], [80, 0, 'Pepe Inventado', 'o', 205]]);
+  assert.deepEqual(e.c, [[60, 0, 'Ana Suplente', 'Pepe Inventado', 115, 102]]); assert.deepEqual(e.t, [[70, 1, 'r', 'Pepe Inventado', 204], [90.03, 0, 'a', 'Pepe Inventado', 103]]);
   assert.deepEqual(e.l.map(l => l.map(q => q.length)), [[11, 1], [11, 0]]);
 });
 test('si los goles no son los del marcador, no se enseñan; y si aquí el campo es el otro, se da la vuelta', () => {
   assert.equal(encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'his', x: 9, y: 1 }).g, null);
   const v = encaja(leeActa(acta(GOLES), EQ), { a: 'his', b: 'car', x: 1, y: 2 }); assert.deepEqual(v.g.map(g => g[1]), [0, 1, 1]); assert.equal(v.t[0][1], 0);
   assert.equal(encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'boa', x: 2, y: 1 }), null); assert.equal(leeActa('<html></html>', EQ), null);
+});
+test('cada jugador suma lo suyo, aunque haya dos que se llamen igual', () => {
+  const p = { id: '1-car-his', j: 1, a: 'car', b: 'his', x: 2, y: 1 }, J = jugadores({ [p.id]: { v: 3, ...encaja(leeActa(acta(GOLES), EQ), p) } }, [p]), v = (id, ...k) => k.map(x => J[id][x]);
+  assert.equal(Object.keys(J).length, 23);
+  assert.deepEqual(v(102, 'e', 'd', 'conv', 'pj', 'tit', 'min', 'am'), ['car', 2, 1, 1, 1, 60, 0]); // le cambian en el 60
+  assert.deepEqual(v(115, 'tit', 'pj', 'min', 'g', 'pen', 'con', 'contra'), [0, 1, 30, 1, 1, 1, 0]); // entra en el 60
+  assert.deepEqual(v(204, 'min', 'ro'), [70, 1]); assert.deepEqual(v(205, 'g', 'pp'), [0, 1]); assert.deepEqual(v(209, 'g', 'min'), [1, 90]); assert.equal(J[103].am, 1);
+  assert.deepEqual(jugadores({ [p.id]: { v: 2, l: [] } }, [p]), {}); assert.deepEqual(jugadores(null, [p]), {});
 });

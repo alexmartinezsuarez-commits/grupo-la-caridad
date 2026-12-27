@@ -19,7 +19,8 @@ export function actasDe(html, equipos) {
   const vistas = new Set();
   return [...html.matchAll(/NFG_CmpPartido\?[^"']*?CodActa=(\d+)/g)].filter(m => !vistas.has(m[1]) && vistas.add(m[1])).map(m => ({ c: +m[1], a: orden.filter(q => q.k < m.index).pop()?.i, b: orden.find(q => q.k > m.index)?.i })).filter(x => x.a && x.b && x.a !== x.b);
 }
-// Un acta: { a, b, g: [[minuto, lado, quién, tipo]], c: [[minuto, lado, entra, sale]], t: [[minuto, lado, color, quién]], l: [[titulares], [suplentes]] por lado }
+// Un acta: { a, b, g: [[minuto, lado, quién, tipo, id]], c: [[minuto, lado, entra, sale, id, id]], t: [[minuto, lado, color, quién, id]], l: [[titulares], [suplentes]] por lado, cada uno [dorsal, quién, id] }
+// El id es el número de la ficha del jugador: el nombre no basta, porque en un mismo equipo hay dos que se llaman igual. Si no se sabe de quién es algo, 0
 // Lado: 0 el local y 1 el visitante. Tipo de gol: '' normal, 'p' de penalti y 'o' en propia puerta, que cuenta para el otro
 export function leeActa(html, equipos) {
   const [a, b] = [...html.matchAll(/class=["']?font_widget[LV]["']?[^>]*>([\s\S]*?)<\/div>/g)].map(m => club(m[1], equipos)); if (!a || !b) return null;
@@ -27,20 +28,21 @@ export function leeActa(html, equipos) {
   const goles = caja.find(x => x.t === 'Goles'), lado = caja.filter(x => /<strong>\s*Titulares/.test(x.h)); if (lado.length !== 2 || club(lado[0].t, equipos) !== a || club(lado[1].t, equipos) !== b) return null;
   const filas = h => [...h.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(m => m[0]), celdas = f => [...f.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map(m => limpio(m[1]));
   const trozo = (h, de, hasta) => { const i = h.search(de); if (i < 0) return ''; const r = h.slice(i + 5), f = r.search(hasta); return f < 0 ? r : r.slice(0, f); }, FIN = /<h[45]\b/;
-  const gente = h => filas(h).map(celdas).filter(c => c.length >= 2 && /,|\p{L}/u.test(c.at(-1))).map(c => [+c[0] || 0, c.at(-1)]);
+  const gente = h => filas(h).map(f => [celdas(f), +(/[?&;]jugador=(\d+)/.exec(f)?.[1] || 0)]).filter(([c]) => c.length >= 2 && /,|\p{L}/u.test(c.at(-1))).map(([c, id]) => [+c[0] || 0, c.at(-1), id]);
   const L = lado.map(x => ({ tit: gente(trozo(x.h, /Titulares<\/strong>/, FIN)), sup: gente(trozo(x.h, /Suplentes<\/strong>/, FIN)), cam: trozo(x.h, /Sustituciones<\/h/, FIN), tar: trozo(x.h, /Tarjetas<\/h/, FIN) }));
+  const idDe = (s, q, dorsal) => { let l = [...L[s].tit, ...L[s].sup].filter(x => x[1] === q); if (l.length > 1 && dorsal) l = l.filter(x => x[0] === dorsal); return l.length === 1 ? l[0][2] : 0; };
   const c = [], t = [], g = [];
   L.forEach((x, s) => {
-    for (const m of x.cam.matchAll(/<table\b[\s\S]*?<\/table>/g)) { let en = null, sa = null, mi = null; for (const f of filas(m[0])) { const q = celdas(f)[1] || ''; if (/arrow-left/.test(f)) en = sinMin(q); else if (/arrow-right/.test(f)) sa = sinMin(q); mi ??= minuto(q); } if (en && sa && mi !== null) c.push([mi, s, corto(en), corto(sa)]); }
-    for (const f of filas(x.tar)) { const mi = minuto(limpio(f)), k = /tarj_(\w+)\./.exec(f)?.[1]; if (mi !== null && k) t.push([mi, s, /amar/.test(k) && !/dob|2/.test(k) ? 'a' : 'r', corto(sinMin(celdas(f).at(-1) || ''))]); }
+    for (const m of x.cam.matchAll(/<table\b[\s\S]*?<\/table>/g)) { let en = null, sa = null, mi = null, ie = 0, is = 0; for (const f of filas(m[0])) { const [d, q = ''] = celdas(f); if (/arrow-left/.test(f)) { en = sinMin(q); ie = idDe(s, en, +d); } else if (/arrow-right/.test(f)) { sa = sinMin(q); is = idDe(s, sa, +d); } mi ??= minuto(q); } if (en && sa && mi !== null) c.push([mi, s, corto(en), corto(sa), ie, is]); }
+    for (const f of filas(x.tar)) { const mi = minuto(limpio(f)), k = /tarj_(\w+)\./.exec(f)?.[1], q = sinMin(celdas(f).at(-1) || ''); if (mi !== null && k) t.push([mi, s, /amar/.test(k) && !/dob|2/.test(k) ? 'a' : 'r', corto(q), idDe(s, q)]); }
   });
   for (const f of goles ? filas(goles.h) : []) {
     const mi = minuto(limpio(f)), n = sinMin(celdas(f).at(-1) || ''); if (mi === null || !n) continue;
     const tipo = /title=["'][^"']*propia/i.test(f) || /color:\s*red/i.test(f) ? 'o' : /title=["'][^"']*penal/i.test(f) || /rgb\(21, ?114, ?228\)/.test(f) ? 'p' : '';
-    const de = [0, 1].filter(s => [...L[s].tit, ...L[s].sup].some(q => q[1] === n)); g.push([mi, de.length === 1 ? (tipo === 'o' ? 1 - de[0] : de[0]) : null, corto(n), tipo]);
+    const de = [0, 1].filter(s => [...L[s].tit, ...L[s].sup].some(q => q[1] === n)); g.push([mi, de.length === 1 ? (tipo === 'o' ? 1 - de[0] : de[0]) : null, corto(n), tipo, de.length === 1 ? idDe(de[0], n) : 0]);
   }
   const v = l => l.sort((x, y) => x[0] - y[0]);
-  return { a, b, g: v(g), c: v(c), t: v(t), l: L.map(x => [x.tit, x.sup].map(l => l.map(([n, q]) => [n, corto(q)]))) };
+  return { a, b, g: v(g), c: v(c), t: v(t), l: L.map(x => [x.tit, x.sup].map(l => l.map(([n, q, id]) => [n, corto(q), id]))) };
 }
 // El acta, vista como el partido de aquí: del mismo lado y con los goles comprobados. Si no salen los del marcador, no se enseñan
 export function encaja(acta, p) {
@@ -67,7 +69,7 @@ async function pagina(url) {
     if (k === 2) throw new Error(r.ok ? 'contesta vacío' : `contesta ${r.status}`);
   }
 }
-const DIA = 864e5, V = 2; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
+const DIA = 864e5, V = 3; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
 // antes: { mirado: { jornada: día }, partidos: { id: acta } }. Pide solo las que faltan, las más nuevas primero y con un tope en cada pasada
 export async function pideActas(partidos, equipos, antes, { tope = 30, hoy = Date.now(), aviso = () => {} } = {}) {
   const o = { v: V, mirado: antes?.v === V ? { ...antes.mirado } : {}, partidos: { ...antes?.partidos } }, nuevas = [], falta = p => !o.partidos[p.id]?.g || o.partidos[p.id].v !== V, jug = partidos.filter(p => p.x !== null); let n = 0, fallos = 0;

@@ -31,8 +31,9 @@ const horas = await intenta('Horarios', async () => { const h = L.horarios((awai
 let filas = D.partidos;
 if (api || horas) await intenta('Partidos', () => { const r = L.junta(D.partidos, api || [], horas || {}); filas = r.filas; cambios.push(...r.cambios); });
 
-/* La Mina del Fútbol: lo que falte y lo que no coincida */
-let mina = D.mina; const cruce = await intenta('La Mina, resultados', async () => M.cruza(filas, await M.pideResultados(D.equipos, filas), { aclarado: leeJson('aclarado.json', []) }));
+/* La Mina del Fútbol: lo que falte y lo que no coincida. Se lee como mucho cada media hora, aunque se publique más a menudo: es lo que autorizó */
+const h = leeJson('hecho.json'), leida = h.mina ?? h.actualizado, toca = M.toca(leida), ahora = new Date().toISOString().replace(/\.\d+/, ''); if (!toca) console.log(`La Mina no se lee: la última vez fue ${leida}, hace menos de media hora.`);
+let mina = D.mina; const cruce = toca && await intenta('La Mina, resultados', async () => M.cruza(filas, await M.pideResultados(D.equipos, filas), { aclarado: leeJson('aclarado.json', []) }));
 if (cruce) {
   const que = { solo: 'resultado de La Mina', horas: 'hora de La Mina', dudas: 'no dicen lo mismo' }; if (String(mina?.gira || '') !== String(cruce.gira)) cambios.push(`campo cambiado: ${cruce.gira.join(' y ') || 'ninguno'}`);
   for (const k in que) for (const id of new Set([...Object.keys(mina?.[k] || {}), ...Object.keys(cruce[k])])) if (JSON.stringify(mina?.[k]?.[id]) !== JSON.stringify(cruce[k][id])) cambios.push(`${que[k]}, ${id}: ${JSON.stringify(cruce[k][id]) ?? 'ya no'}`);
@@ -69,7 +70,7 @@ if (castigos) escribeJson('castigos.json', castigos);
 
 /* goleadores */
 let gol = web?.goleadores || D.goleadores; const dia = new Date().getUTCDay();
-if (!gol || (dia > 0 && dia < 6) || process.argv.includes('--goleadores')) await intenta('La Mina, goleadores', async () => {
+if (toca && (!gol || (dia > 0 && dia < 6) || process.argv.includes('--goleadores'))) await intenta('La Mina, goleadores', async () => {
   const marcados = Object.fromEntries(N.tabla(objetos, ids).map(r => [r.id, r.gf])), t = await M.pideGoleadores(), nueva = { hasta: t.hasta, equipos: M.goleadores(t.filas, D.equipos, marcados, gol?.equipos) };
   console.log(`La Mina: ${Object.values(nueva.equipos).flat().length} goleadores hasta la J${t.hasta}.${t.json.length ? ` La tabla sale de ${t.json.join(' y ')}` : ''}`);
   if (gol && t.hasta < gol.hasta) throw new Error(`la lista es de la J${t.hasta} y ya había una de la J${gol.hasta}`);
@@ -85,9 +86,9 @@ await intenta('Actas', async () => {
 });
 
 escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
-const h = leeJson('hecho.json'), hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, distinta: dif ?? h.distinta ?? [] }; escribeJson('hecho.json', hecho);
+const hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, distinta: dif ?? h.distinta ?? [], mina: toca ? ahora : leida }; escribeJson('hecho.json', hecho);
 
 console.log(cambios.length ? `Cambios:\n${cambios.map(c => `- ${c}`).join('\n')}` : 'Sin cambios.'); for (const a of avisos) console.log(`::warning::${a}`);
 if (!api && !horas) { // un fallo suelto no importa; si dura y La Mina tampoco contesta, que el aviso llegue
-  const dias = (Date.now() - new Date(h.actualizado)) / 864e5; console.log('futbolasturiano.es no contesta.'); if (dias > 12 && !cruce) process.exitCode = 1;
+  const dias = (Date.now() - new Date(h.actualizado)) / 864e5; console.log('futbolasturiano.es no contesta.'); if (dias > 12 && toca && !cruce) process.exitCode = 1;
 }

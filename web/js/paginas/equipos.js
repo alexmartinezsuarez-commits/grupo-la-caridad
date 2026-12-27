@@ -8,6 +8,7 @@ import { camiseta, KITS, FUENTE_KIT, sinColor } from '../camisetas.js';
 import { calendario } from './partidos.js';
 import { camino } from './inicio.js';
 import { deEquipo } from './goleadores.js';
+import { plantilla } from './jugador.js';
 import { RACHAS } from './estadisticas.js';
 import { ui, ganchos } from '../ui.js';
 
@@ -51,6 +52,7 @@ export function equipo(i) {
 </div><div class="col">
   ${q.length ? panel.o(2)('Próximos partidos', `${lista(q.slice(0, 5), p => suyo(p, i))}${calendario(i)}`, { mas: enlace(`#partidos-${i}`, 'Todos') }) : ''}
   ${panel.o(3)('Resultados', lista([...h].reverse().slice(0, 6), g => suyo(g.p, i)), { mas: h.length > 6 ? enlace(`#partidos-${i}`, 'Todos') : '' })}
+  ${plantilla(i)}
   ${marcan(i).length ? panel.o(3)(`Han marcado ${plural(marcan(i).length, 'jugador', 'jugadores')}`, deEquipo(i), { mas: enlace('#goleadores', 'Todo el grupo') }) : ''}
   ${cara.length ? panel.o(8)('Con La Caridad', `${lista(cara, p => fila(p, { barra: false, fecha: true }))}<div class="bots"><a class="bot sec" href="#comparar-${i}">Comparar cara a cara</a></div>`) : ''}
   ${rs.length ? panel.o(9)('Rachas más largas', `<div class="lista" style="--n:${R[rs[0][0]].max}">${rs.map(([k, t]) => racha(R[k], t)).join('')}</div>`, { mas: enlace('#rachas', 'Todo el grupo') }) : ''}

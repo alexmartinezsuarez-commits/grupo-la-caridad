@@ -19,6 +19,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - `web/js/nucleo.js`: las cuentas, sin página. `web/js/liga.js`: junta los datos en `S` y pone nombres y frases.
 - `web/js/app.js`: menú, direcciones (`#tabla`, `#equipo-car`, `#partido-14-pil-car`) y todos los clics, por su atributo `data-`. `web/js/ui.js`: lo que el visitante tiene elegido.
 - `web/js/paginas/`: cada página es una función que devuelve `{ titulo, nav, html, graf }`. `web/js/piezas.js`: lo que se repite (paneles, filas, iconos). `web/js/graficos.js`: los gráficos.
+- `web/js/jugadores.js`: las cuentas de cada jugador, sacadas de las actas; la plantilla y su página están en `web/js/paginas/jugador.js` (`#jugador-<número de ficha>`). Se le sigue por ese número, no por el nombre, porque hay compañeros que se llaman igual.
 - `web/js/compartir.js`: las imágenes que se comparten. `web/js/escudos.js` y `web/js/camisetas.js`: escudos, camisetas y telas.
 - `web/css/web.css`: todos los estilos. Primero el móvil; lo ancho, a partir de 620 y de 980 px.
 - Un partido se llama `<jornada>-<local>-<visitante>`: `14-pil-car`. Equipos: tap Tapia, sal Salas, ver Versalles, pil Pillarno, lla Llaranes, pod Podes, cam Los Campos, car La Caridad, his Hispano B, boa Boal, cas Castros, mar Marino, rai Raíces, bel Belmonte, esp La Espina, bar Barcia B.
@@ -45,7 +46,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 
 - En los marcadores manda futbolasturiano.es; en la hora y el campo, La Mina del Fútbol. El campo lo dice el partido de la ida: el de la vuelta se juega en el otro.
 - Lo que él confirma se escribe en `datos/aclarado.json`: `"9-cas-car"` (el primero es el local), `"13-tap-esp 5-2"` o `"13-bel-mar 2027-01-03 12:00"`. El resto de `datos/` lo escribe el programa: no lo cambies a mano.
-- La Mina autorizó leer los resultados, los horarios y los goleadores del Grupo 3, como mucho cada media hora y poniendo siempre que son suyos, con enlace. Nada más. La lee `herramientas/mina.mjs`; no entres en su página desde la sesión.
+- La Mina autorizó leer los resultados, los horarios y los goleadores del Grupo 3, como mucho cada media hora y poniendo siempre que son suyos, con enlace. Nada más. De la media hora se encarga `actualiza.mjs`, que apunta la última lectura en `datos/hecho.json`: así, publicar varias veces seguidas no la lee de más. La lee `herramientas/mina.mjs`; no entres en su página desde la sesión.
 - En el repositorio no hay nombres de jugadores. `datos/goleadores.json`, `datos/actas.json` y `datos/castigos.json` no se suben nunca: viven en la web publicada. En el minuto a minuto de cada partido, y en Estadísticas → Tarjetas, las tarjetas llevan el nombre, como pidió el dueño.
 - asturfutbol.es, la web de la federación: el dueño confirmó el 27 de diciembre de 2026 que hay permiso. De allí salen solo las actas de los partidos del Grupo 3 (goles con su minuto, cambios, tarjetas y alineaciones), poniendo que son suyas y con enlace. Las lee `herramientas/actas.mjs`, despacio y una sola vez cada una. Los marcadores que da a un programa son falsos a propósito: no los uses ni intentes descifrarlos.
 - No leas lapreferente.com, ceroacero.es ni BeSoccer: no lo permiten.

@@ -129,3 +129,5 @@ export async function pideGoleadores() {
     return { ...l, json: [...json] };
   } finally { await c.cierra(); }
 }
+// ¿Ha pasado ya media hora desde la última lectura?
+export const toca = (ultima, hoy = Date.now()) => !(hoy - Date.parse(ultima) < 18e5);

@@ -82,3 +82,7 @@ test('la tabla de goleadores se lee entera de la página, y solo nombre, equipo 
   assert.ok(s.pedidas.length && s.pedidas.every(([, ua]) => /^grupo-la-caridad\/1\.0 \(\+https:/.test(ua)), 'dice quién es'); assert.ok(!s.pedidas.some(([r]) => r.endsWith('.png')), 'no carga imágenes');
 });
 test('los resultados se piden una sola vez', async () => { const n = s.pedidas.length, R = await M.pideResultados(EQ, filas); assert.equal(Object.keys(R).length, 240); assert.equal(s.pedidas.length, n + 1); });
+test('La Mina se lee como mucho cada media hora', () => {
+  const m = 60000, t = Date.parse('2027-01-03T12:07:00Z'), hace = n => M.toca(new Date(t - n * m).toISOString(), t);
+  assert.deepEqual([0, 10, 29, 30, 60].map(hace), [false, false, false, true, true]); assert.equal(M.toca(undefined, t), true);
+});
