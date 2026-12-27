@@ -1,4 +1,4 @@
-// Ficha de un partido: pronóstico, cómo llegan los dos, lo que se juega y dónde.
+// Ficha de un partido: pronóstico, cómo llegan los dos y dónde.
 import { S, N, CASA, EQUIPOS, NUM, MINA, marcan, nom, nomT, el, al, del, pc, n1, pron, previo, apoyos, metaDe, campo, delC, fLarga, tarjetas } from '../liga.js';
 import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, suyo, lista, frente, trayecto, mapaDe, icono, cifras, pareja, fila, casilla, oscuro } from '../piezas.js';
 import { ganchos } from '../ui.js';
@@ -21,13 +21,9 @@ function marcadores(p, q) {
   const v = Array.from({ length: 36 }, (_, k) => q.G[(k / 6 | 0) * N.K + k % 6]), mx = Math.max(...v), [ca, cb] = pareja(p.a, p.b);
   return `<div class="calor" style="grid-template-columns:auto repeat(6,minmax(0,1fr))"><span class="h"></span>${[0, 1, 2, 3, 4, 5].map(k => `<span class="h">${k}</span>`).join('')}${[0, 1, 2, 3, 4, 5].map(x => `<span class="h" style="padding-right:8px">${x}</span>${[0, 1, 2, 3, 4, 5].map(y => { const z = v[x * 6 + y], c = x > y ? ca : x < y ? cb : oscuro() ? '#7f97a8' : '#8395a1'; return `<span class="c" data-tip="${esc(nom(p.a))} ${x}–${y} ${esc(nom(p.b))}: ${pc(z)}" style="${casilla(c, 0.08 + 0.8 * z / mx)}">${z >= 0.045 ? Math.round(z * 100) : ''}</span>`; }).join('')}`).join('')}</div>`;
 }
-function enJuego(p) { // lo que cambia para el equipo que se sigue
-  const i = S.yo, A = apoyos(i); if (!A || !A.por[p.id]) return '';
+function enJuego(p) { // lo que cambia para el equipo que se sigue; lo de su propio partido está en «A quién animar»
+  const i = S.yo; if (p.a === i || p.b === i) return ''; const A = apoyos(i); if (!A || !A.por[p.id]) return '';
   const x = [...A.mios, ...A.otros, ...A.igual].find(o => o.p.id === p.id), m = metaDe(i); if (!x) return '';
-  if (p.a === i || p.b === i) {
-    const g = p.a === i ? '1' : '2', q = g === '1' ? '2' : '1'; if (x.va < 0.01) return '';
-    return panel('Lo que se juega', `<p>Opciones ${delC(i)} ${nomT(i)} ${m.de}, según cómo acabe:</p>${cifras([[pc(x.v[g]), 'si gana'], [pc(x.v.X), 'si empata'], [pc(x.v[q]), 'si pierde']], 3).replace('--m:3', '--n:3;--m:3')}`, { mas: enlace('#animar', 'A quién animar') });
-  }
   return panel(`Lo que le interesa ${esc(al(i))}`, x.va < 0.01 ? `<p>${May(el(i))} ni gana ni pierde nada con este partido.</p>` : `<p><b>${x.con ? `Le conviene que gane ${esc(el(x.con))}.` : 'Le conviene el empate.'}</b> Sus opciones ${m.de} subirían ${pc(A.base) === pc(x.bien) ? 'menos de un punto' : `del ${pc(A.base)} al ${pc(x.bien)}`}; con el peor resultado ${pc(A.base) === pc(x.mal) ? 'se quedarían casi igual' : `bajarían al ${pc(x.mal)}`}.</p>`, { mas: enlace('#animar', 'A quién animar') });
 }
 export function partido(id) {

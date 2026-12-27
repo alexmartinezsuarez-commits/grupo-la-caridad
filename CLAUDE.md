@@ -37,6 +37,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Quitado a petición suya, y no se vuelve a poner:
   - el dibujo de la portería con los goles, «Dónde se esperan más goles», «El resultado que más se repite», «Marcan los dos», «Tres o más», «Todos los cruces» y la página «Datos y método»;
   - la tira de escudos de arriba, en el móvil y en el ordenador;
+  - en Inicio, «Opciones de acabar entre los cinco primeros»; y «Lo que se juega», en Inicio y en la página del partido (queda en «A quién animar»);
   - la pestaña Récords: de ella quedan las rachas más largas, en «Rachas»;
   - en Partidos, «Tu quiniela» y «El calendario de un equipo» (el de cada uno está en su ficha); en Tabla, «Puntos de más y de menos»; en Tarjetas, «Juego limpio» y «Tarjetas en cada jornada»;
   - en Goles, los goleadores (tienen su apartado), «Gol a gol», «En casa», «Fuera» y «Racha marcando».

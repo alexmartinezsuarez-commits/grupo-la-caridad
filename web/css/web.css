@@ -95,7 +95,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
   .lejos { display: none; }
 }
 .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; } .o6 { order: 6; } .o7 { order: 7; } .o8 { order: 8; } .o9 { order: 9; } .o10 { order: 10; } .o12 { order: 12; }
-.gordo { font-size: 60px; line-height: .95; font-weight: 850; font-stretch: 116%; letter-spacing: -.03em; }
 
 .bot { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: var(--radio); background: var(--piz2); color: #fff; font-weight: 700; text-align: center; line-height: 1.2; }
 .bot.sec { background: transparent; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--linea); }
