@@ -44,16 +44,18 @@ async function imagenPartido(p) {
   }
   pie(pon, W, H - 50); return c;
 }
+const signo = v => v > 0 ? `+${v}` : String(v).replace('-', '\u2212');
+const COL = [['PJ', 606, r => r.pj], ['G', 658, r => r.g], ['E', 702, r => r.e], ['P', 752, r => r.p], ['GF', 822, r => r.gf], ['GC', 892, r => r.gc], ['DG', 972, r => signo(r.dg)]];
 async function imagenTabla() {
   const W = 1080, H = 1500, { c, g, pon } = lienzo(W, H), al = 74, y0 = 236, es = await Promise.all(S.tabla.map(r => imgEscudo(r.id, 0)));
   pon('Clasificación', 60, 104, { t: 68, peso: 800, ancho: 'expanded' }); pon(`Tercera Asturfútbol, Grupo 3. Tras la jornada ${S.ult}`, 60, 158, { t: 34, color: CAL2 });
-  [['Últimos 5', 652], ['PJ', 742], ['DG', 872], ['Pts', 1010]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: 28, color: CAL2, a: 'right' }));
+  [['Últimos 5', 551], ...COL, ['Pts', 1048]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: 27, color: CAL2, a: 'right' }));
   S.tabla.forEach((r, k) => {
     const y = y0 + al * k, yo = r.id === S.yo; g.fillStyle = yo ? '#a3151c' : k % 2 ? '#202e3a' : '#1b2833'; g.fillRect(0, y, W, al);
     if (r.pos < 6) { g.fillStyle = r.pos === 1 ? '#35b27a' : '#2b6a4d'; g.fillRect(0, y, 14, al); }
-    pon(String(r.pos), 92, y + 50, { t: 36, peso: 700, a: 'right' }); g.drawImage(es[k], 120, y + 7, 51, 60); pon(nom(r.id), 200, y + 50, { t: 38, peso: yo ? 800 : 600, max: 280, ancho: 'semi-expanded' });
-    S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(500 + 31 * n, y + 25, 24, 24, 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
-    pon(String(r.pj), 742, y + 50, { t: 34, color: yo ? CAL : CAL2, a: 'right' }); pon(r.dg > 0 ? `+${r.dg}` : String(r.dg).replace('-', '\u2212'), 872, y + 50, { t: 34, color: yo ? CAL : CAL2, a: 'right' }); pon(String(r.pts), 1010, y + 52, { t: 42, peso: 850, a: 'right' });
+    pon(String(r.pos), 82, y + 49, { t: 34, peso: 700, a: 'right' }); g.drawImage(es[k], 103, y + 9, 48, 56); pon(nom(r.id), 170, y + 49, { t: 36, peso: yo ? 800 : 600, max: 262 });
+    S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(446 + 22 * n, y + 23, 17, 28, 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
+    for (const [, x, v] of COL) pon(String(v(r)), x, y + 49, { t: 32, color: yo ? CAL : CAL2, a: 'right' }); pon(String(r.pts), 1048, y + 51, { t: 40, peso: 850, a: 'right' });
   });
   pie(pon, W, H - 32); return c;
 }
