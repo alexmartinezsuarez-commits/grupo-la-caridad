@@ -25,7 +25,7 @@ Hay dos webs de origen, y cada pasada les hace nueve o diez consultas en total, 
 - [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
 - [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
 
-Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
+Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
 
 Si una de las dos no contesta, o si lo que llega no cuadra (desaparecen resultados, las tarjetas bajan de golpe, a un equipo le salen más goleadores que goles), se queda con los últimos datos buenos.
 
