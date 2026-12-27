@@ -3,6 +3,8 @@
 // De Salas y Belmonte solo se saben los colores que les pone La Mina del Fútbol.
 // Donde no hay dato la camiseta queda en gris.
 
+import { archivo, esOficial } from './escudos.js';
+
 export const FUENTE_KIT = 'https://www.footballkitarchive.com/';
 const GRIS = ['#93a1ab', '#93a1ab', '#6c7b86'];
 
@@ -66,7 +68,8 @@ const TRAMA = {
   grafica: () => [[96, 15], [79, 10.5], [65, 7], [54, 4.5], [45.5, 2.6]].map(([y, h]) => `<path d="M-10 ${y + 10.5}V${y - h + 10.5}L110 ${y - h - 31.5}V${y - 31.5}Z"/>`).join('')
 };
 
-// La camiseta en un cuadro de 100 × 100, con el escudo en el pecho
+// La camiseta en un cuadro de 100 × 100, con el escudo del club en el pecho. En las muy pequeñas va en el centro y más grande, para que se distinga
+const pecho = (i, t) => { const [x, y, n] = t < 60 ? [36, 23, 28] : [54, 23.5, 16]; return esOficial(i) ? `<image href="${archivo(i, n * t / 100)}" x="${x}" y="${y}" width="${n}" height="${n}"/>` : `<use href="#e-${i}" x="${x}" y="${y}" width="${n}" height="${n}"/>`; };
 export function camiseta(i, t = 120, cl = '') {
   const { t: tipo, c } = KITS[i], [a, b, d] = c, id = `cam-${i}-${Math.round(t)}`;
   const vivo = tipo === 'lisa' ? `<g fill="${b}">${espejo('<path d="M5.4 36.6 23.6 45.4 24.9 42.6 6.7 33.8Z"/>')}</g>` : '';
@@ -75,7 +78,7 @@ export function camiseta(i, t = 120, cl = '') {
 <path d="M58 97C64 82 66.5 62 63.5 42 62 32 66 22 73 9L100 14V100Z" fill="#04121c" opacity=".12"/><path d="M25.5 42C30 46 32.5 55 32 66 31.7 75 30 84 31 95H25Z" fill="#fff" opacity=".13"/>
 <path d="M24.5 13C22.5 24 24 34 25.5 42M75.5 13C77.5 24 76 34 74.5 42" fill="none" stroke="#04121c" stroke-opacity=".2"/><path d="M27 45C33 50 37 57 38.5 67M73 45C68 49 64.5 54 63 60M46 95C47 84 46 76 43.5 69" fill="none" stroke="#04121c" stroke-opacity=".1" stroke-width="1.6" stroke-linecap="round"/></g>
 <path d="M38.2 6.2C43 8.8 57 8.8 61.8 6.2 58 14.8 42 14.8 38.2 6.2Z" fill="${mezcla(a, '#04121c', 0.42)}"/><path d="M35 7.5C40 19 60 19 65 7.5L61.8 6.2C58 14.8 42 14.8 38.2 6.2Z" fill="${d}"/>
-<use href="#e-${i}" x="57.5" y="25" width="10.5" height="12.25"/><path d="${CORTE}" fill="none" stroke="#04121c" stroke-opacity=".22" stroke-width=".8"/></svg>`;
+${pecho(i, t)}<path d="${CORTE}" fill="none" stroke="#04121c" stroke-opacity=".22" stroke-width=".8"/></svg>`;
 }
 // Un paño con la tela de la camiseta, para las cabeceras
 export function tela(i, cl = '') {
