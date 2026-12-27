@@ -46,6 +46,10 @@ test('lo que falta se coge de La Mina: resultados acabados y horas de verdad', (
 test('si la página cambia y no se reconoce, no se toca nada', () => {
   assert.throws(() => M.resultados(M.trozos('<h2>Jornada 1</h2><p>Real Tapia</p><p>2-2</p><p>CD Los Campos</p>'), EQ, filas), /solo se reconocen 1 de 240/); assert.throws(() => M.resultados(M.trozos('<html><body>Un momento…</body></html>'), EQ, filas), /solo se reconocen 0/);
 });
+test('La Mina puede no tener puestas todas las jornadas, pero sí los partidos jugados', () => {
+  const hasta = j => M.resultados(M.trozos(paginaResultados().split(`<h2>Jornada ${j + 1}</h2>`)[0]), EQ, filas), R = hasta(17);
+  assert.equal(Object.keys(R).length, 136); assert.deepEqual(M.cruza(filas, R), { gira: [], solo: {}, horas: {}, dudas: {} }); assert.throws(() => hasta(10), /solo se reconocen 80 de 240 partidos, por jornadas 1:8 2:8 .*10:8$/);
+});
 test('los goleadores se reparten por equipos, de más a menos', () => {
   const G = M.goleadores(filasDe(jugadores()), EQ, marcados); for (const i of ids) { const l = G[i] || []; assert.equal(l.reduce((a, x) => a + x[1], 0), marcados[i]); assert.ok(l.every((x, k) => !k || l[k - 1][1] >= x[1])); }
 });
