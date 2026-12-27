@@ -1,0 +1,80 @@
+// Busca resultados, horarios, sanciones y titulares nuevos en futbolasturiano.es, los comprueba con La Mina del Fútbol,
+// que además pone los goleadores, y lo guarda todo en datos/.
+// Pide lo mínimo: ocho o nueve consultas en cada pasada, con pausas, y los comunicados y los goleadores solo cuando toca.
+// Si una web de origen no contesta o lo que llega no cuadra, se queda con lo que había.
+// Uso: node herramientas/actualiza.mjs [--comunicados] [--goleadores]
+import { datos, leeJson, escribeJson, conMina, direccion } from './comun.mjs';
+import { pide, UA } from './red.mjs';
+import * as L from './lee.mjs';
+import * as M from './mina.mjs';
+import * as N from '../web/js/nucleo.js';
+
+const API = 'https://www.futbolasturiano.es/wp-json', LIGA = 650, TEMPORADA = 403, TABLA = 18572, CATEGORIA = 23, PAGINA = 'https://www.futbolasturiano.es/categoria/3asturfutbol/';
+const avisos = [];
+const intenta = async (que, f) => { try { return await f(); } catch (e) { avisos.push(`${que}: ${e.message}`); return null; } };
+
+const D = { ...datos(), partidos: leeJson('partidos.json') }, ids = Object.keys(D.equipos), pares = D.partidos.map(p => [p[3], p[6]]), cambios = [];
+
+/* resultados */
+const api = await intenta('Resultados', async () => {
+  const o = []; let tot = 1;
+  for (let p = 1; p <= tot && p < 8; p++) {
+    const r = await pide(`${API}/wp/v2/sp_event?sp_league=${LIGA}&sp_season=${TEMPORADA}&per_page=100&page=${p}&orderby=date&order=desc&_fields=id,date,teams,results,outcome,day`); if (r.fin) break;
+    tot = r.paginas; o.push(...L.partidosApi(r.d, D.equipos));
+  }
+  if (o.filter(x => x.x !== null).length < D.partidos.filter(p => p[4] !== null).length - 3) throw new Error(`solo llegan ${o.length} partidos`);
+  return o;
+});
+/* horarios de lo que falta */
+const horas = await intenta('Horarios', async () => { const h = L.horarios((await pide(PAGINA, false)).d, D.equipos, pares), n = Object.keys(h).length; if (n < 20) throw new Error(`solo se reconocen ${n} partidos`); return h; });
+let filas = D.partidos;
+if (api || horas) await intenta('Partidos', () => { const r = L.junta(D.partidos, api || [], horas || {}); filas = r.filas; cambios.push(...r.cambios); });
+
+/* La Mina del Fútbol: lo que falte y lo que no coincida */
+let mina = D.mina; const cruce = await intenta('La Mina, resultados', async () => M.cruza(filas, await M.pideResultados(D.equipos, filas), { aclarado: leeJson('aclarado.json', []) }));
+if (cruce) {
+  const que = { solo: 'resultado de La Mina', horas: 'hora de La Mina', dudas: 'no dicen lo mismo' }; if (String(mina?.gira || '') !== String(cruce.gira)) cambios.push(`campo cambiado: ${cruce.gira.join(' y ') || 'ninguno'}`);
+  for (const k in que) for (const id of new Set([...Object.keys(mina?.[k] || {}), ...Object.keys(cruce[k])])) if (JSON.stringify(mina?.[k]?.[id]) !== JSON.stringify(cruce[k][id])) cambios.push(`${que[k]}, ${id}: ${JSON.stringify(cruce[k][id]) ?? 'ya no'}`);
+  mina = cruce;
+}
+
+/* comprobación con la tabla publicada, solo con lo que sale de la misma web */
+const aObjetos = l => l.map(([j, f, h, a, x, y, b]) => ({ id: `${j}-${a}-${b}`, j, f, h, a, b, x, y })), objetos = aObjetos(conMina(filas, mina)), tabla = N.tabla(aObjetos(filas), ids);
+const oficial = await intenta('Clasificación', async () => L.tablaApi((await pide(`${API}/sportspress/v2/sp_table/${TABLA}?_fields=id,data`)).d, D.equipos)), dif = L.compara(tabla, oficial);
+if (dif?.length) avisos.push(`La clasificación no coincide con la publicada en: ${dif.map(i => D.equipos[i].c).join(', ')}`);
+
+/* sanciones: se leen enteras solo si hay un comunicado o un resultado nuevo */
+let tarjetas = D.tarjetas;
+await intenta('Sanciones', async () => {
+  const q = `${API}/wp/v2/posts?categories=${CATEGORIA}&search=Sanciones&after=2026-09-20T00:00:00&per_page=100`, l = (await pide(`${q}&_fields=id,modified,slug`)).d.filter(p => /^sanciones/.test(p.slug)), sello = l.map(p => `${p.id}:${p.modified}`).sort().join().replace(/[^\d,:]/g, ''), corto = `${l.length}-${[...sello].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36)}`;
+  // Con resultados nuevos también hay que rehacer la cuenta: quien estaba sancionado puede haber cumplido
+  if (corto === D.tarjetas.sello && !cambios.some(c => /: \d+-\d+$|^resultado de La Mina/.test(c)) && !process.argv.includes('--comunicados')) return;
+  const todas = []; for (let k = 0; k < l.length; k += 8) todas.push(...(await pide(`${API}/wp/v2/posts?include=${l.slice(k, k + 8).map(p => p.id).join()}&per_page=8&_fields=id,content`)).d);
+  const n = L.cuentaTarjetas(todas.flatMap(p => L.sanciones(p.content?.rendered || '', D.equipos)), objetos, ids, N), suma = (t, tope) => ids.reduce((a, i) => a + Object.entries(t.equipos[i].por).reduce((b, [j, v]) => +j <= tope ? b + v[0] + v[1] + v[2] : b, 0), 0);
+  const viejo = suma(D.tarjetas, D.tarjetas.hasta), nuevo = suma(n, D.tarjetas.hasta);
+  if (n.hasta < D.tarjetas.hasta || nuevo < viejo * 0.95 || nuevo > viejo * 1.1 + 12) throw new Error(`las cuentas no cuadran: había ${viejo} tarjetas hasta la J${D.tarjetas.hasta} y ahora salen ${nuevo}`);
+  tarjetas = { hasta: n.hasta, sello: corto, equipos: n.equipos }; if (JSON.stringify(n.equipos) !== JSON.stringify(D.tarjetas.equipos)) cambios.push(`Tarjetas hasta la J${n.hasta}`);
+});
+
+/* titulares */
+let noticias = D.noticias;
+await intenta('Titulares', async () => { noticias = L.titulares((await pide(`${API}/wp/v2/posts?categories=${CATEGORIA}&per_page=30&_fields=date,link,title`)).d, D.noticias); });
+
+/* goleadores: la lista lleva nombres, así que no se guarda en el repositorio. Está en la web publicada y de ahí se coge mientras no haya otra */
+const web = await intenta('La web publicada', async () => { const r = await fetch(`${direccion()}datos/liga.json?${Date.now()}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return (await r.json()).goleadores ?? null; });
+let gol = web || D.goleadores; const dia = new Date().getUTCDay();
+if (!gol || (dia > 0 && dia < 6) || process.argv.includes('--goleadores')) await intenta('La Mina, goleadores', async () => {
+  const marcados = Object.fromEntries(N.tabla(objetos, ids).map(r => [r.id, r.gf])), t = await M.pideGoleadores(), nueva = { hasta: t.hasta, equipos: M.goleadores(t.filas, D.equipos, marcados, gol?.equipos) };
+  console.log(`La Mina: ${Object.values(nueva.equipos).flat().length} goleadores hasta la J${t.hasta}.${t.json.length ? ` La tabla sale de ${t.json.join(' y ')}` : ''}`);
+  if (gol && t.hasta < gol.hasta) throw new Error(`la lista es de la J${t.hasta} y ya había una de la J${gol.hasta}`);
+  if (JSON.stringify(nueva) !== JSON.stringify(gol)) { gol = nueva; cambios.push(`Goleadores hasta la J${t.hasta}`); }
+});
+if (gol) escribeJson('goleadores.json', gol);
+
+escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
+const h = leeJson('hecho.json'), hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, distinta: dif ?? h.distinta ?? [] }; escribeJson('hecho.json', hecho);
+
+console.log(cambios.length ? `Cambios:\n${cambios.map(c => `- ${c}`).join('\n')}` : 'Sin cambios.'); for (const a of avisos) console.log(`::warning::${a}`);
+if (!api && !horas) { // un fallo suelto no importa; si dura y La Mina tampoco contesta, que el aviso llegue
+  const dias = (Date.now() - new Date(h.actualizado)) / 864e5; console.log('futbolasturiano.es no contesta.'); if (dias > 12 && !cruce) process.exitCode = 1;
+}
