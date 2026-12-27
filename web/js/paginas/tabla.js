@@ -9,21 +9,21 @@ const PEST = [['tabla', 'Clasificación'], ['evolucion', 'Evolución']];
 const zona = n => n === 1 ? 'var(--zona)' : n < 6 ? 'var(--zona2)' : 'transparent';
 const dg = v => v > 0 ? `+${v}` : v < 0 ? `\u2212${-v}` : '0';
 
-// La ventana de la portada: seis puestos alrededor del equipo; en pantalla ancha, los dieciséis
-export function tablaCorta(i) {
-  const n = S.fila[i].pos, a = Math.max(1, Math.min(11, n - 3)), b = a + 5;
-  return `<table class="liga"><thead><tr><th class="pu"><span class="sr">Puesto</span></th><th class="l">Equipo</th><th class="fo">Últimos 5</th><th>PJ</th><th>DG</th><th>Pts</th></tr></thead><tbody>${S.tabla.map(r => `<tr class="${mio(r.id) ? 'mio' : ''}${r.pos < a || r.pos > b ? ' lejos' : ''}"><td class="pu" style="--z:${zona(r.pos)}">${r.pos}</td><td class="l">${eqA(r.id)}</td><td class="fo">${forma(r.id)}</td><td>${r.pj}</td><td>${dg(r.dg)}</td><td class="pt">${r.pts}</td></tr>`).join('')}</tbody></table>`;
-}
 const CUALES = { casa: m => m.casa, fuera: m => !m.casa };
+const CIFRAS = [['PJ', 'Partidos jugados', r => r.pj], ['G', 'Ganados', r => r.g], ['E', 'Empatados', r => r.e], ['P', 'Perdidos', r => r.p], ['GF', 'Goles a favor', r => r.gf], ['GC', 'Goles en contra', r => r.gc], ['DG', 'Diferencia de goles', r => dg(r.dg)], ['Pts', 'Puntos', r => r.pts]];
 export const claveZonas = '<p class="clave"><span><i style="--c:var(--zona)"></i>Ascenso</span><span><i style="--c:var(--zona2)"></i>Promoción</span></p>';
 
-// Con la racha al lado del nombre, en el móvil los ganados, empatados y perdidos van debajo de él
-export function tablaHtml(f, { zonas = true, antes = null, racha = '' } = {}) {
-  const g = racha ? ' class="solo-ancho"' : '', th = (t, c = '') => `<th${c}>${t}</th>`;
-  return `<table class="liga${racha ? ' ancha' : ''}"><thead><tr><th class="pu"><span class="sr">Puesto</span></th><th class="l">Equipo</th>${racha ? '<th class="fo">Últimos 5</th>' : ''}<th><abbr title="Partidos jugados">PJ</abbr></th>${th('G', g)}${th('E', g)}${th('P', g)}<th class="solo-ancho">GF</th><th class="solo-ancho">GC</th><th><abbr title="Diferencia de goles">DG</abbr></th><th>Pts</th></tr></thead><tbody>${f.map(r => {
-    const d = antes ? antes[r.id] - r.pos : 0;
-    return `<tr${mio(r.id) ? ' class="mio"' : ''}><td class="pu" style="--z:${zonas ? zona(r.pos) : 'transparent'}">${r.pos}${d ? `<span class="sube">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}</td><td class="l"><a href="#equipo-${r.id}">${escudo(r.id, 25)}<span>${nomT(r.id)}${racha ? `<small>${r.g} G, ${r.e} E, ${r.p} P</small>` : ''}</span></a></td>${racha ? `<td class="fo">${forma(r.id, 5, CUALES[racha])}</td>` : ''}<td>${r.pj}</td><td${g}>${r.g}</td><td${g}>${r.e}</td><td${g}>${r.p}</td><td class="solo-ancho">${r.gf}</td><td class="solo-ancho">${r.gc}</td><td>${dg(r.dg)}</td><td class="pt">${r.pts}</td></tr>`;
-  }).join('')}</tbody></table>`;
+// Las ocho cifras salen siempre; lo que cambia con el sitio es el tamaño. La racha va al lado del nombre y, si no cabe, debajo.
+// racha: de qué partidos es ('total', 'casa'…); lejos: las filas que la portada no enseña en el móvil
+export function tablaHtml(f, { zonas = true, antes = null, racha = '', lejos = () => false } = {}) {
+  return `<div class="hueco"><table class="liga${racha ? '' : ' sola'}"><thead><tr><th class="pu"><span class="sr">Puesto</span></th><th class="l">Equipo</th>${racha ? '<th class="fo"><span>Últimos 5</span></th>' : ''}${CIFRAS.map(([c, n]) => `<th><abbr title="${n}">${c}</abbr></th>`).join('')}</tr></thead><tbody>${f.map(r => {
+    const d = antes ? antes[r.id] - r.pos : 0, cu = racha ? forma(r.id, 5, CUALES[racha]) : '', cl = [mio(r.id) && 'mio', lejos(r) && 'lejos'].filter(Boolean).join(' ');
+    return `<tr${cl ? ` class="${cl}"` : ''}><td class="pu" style="--z:${zonas ? zona(r.pos) : 'transparent'}">${r.pos}${d ? `<span class="sube">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}</td><td class="l"><a href="#equipo-${r.id}">${escudo(r.id, 25)}<span>${nomT(r.id)}${cu ? `<small>${cu}</small>` : ''}</span></a></td>${cu ? `<td class="fo">${cu}</td>` : ''}${CIFRAS.map(([, , v]) => `<td${/\d{3}/.test(v(r)) ? ' class="cien"' : ''}>${v(r)}</td>`).join('')}</tr>`;
+  }).join('')}</tbody></table></div>`;
+}
+// La de la portada: en el móvil, seis puestos alrededor del equipo; en pantalla ancha, los dieciséis
+export function tablaCorta(i) {
+  const a = Math.max(1, Math.min(11, S.fila[i].pos - 3)); return tablaHtml(S.tabla, { racha: 'total', lejos: r => r.pos < a || r.pos > a + 5 });
 }
 const SEDES = [['total', 'Total'], ['casa', 'En casa'], ['fuera', 'Fuera'], ['cinco', 'Últimas cinco']];
 export function tabla() {
