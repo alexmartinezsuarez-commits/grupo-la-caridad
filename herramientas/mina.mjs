@@ -19,6 +19,7 @@ export function nombres(equipos) {
 // El texto de una página, un trozo por etiqueta: «Real Tapia», «5-3», «UD La Espina», «19/12», «15:45»
 export const trozos = html => letras(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|svg|template)\b[\s\S]*?<\/\1>/gi, '\n').replace(/<[^>]+>/g, '\n')).split('\n').map(t => t.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean);
 
+export const porJornadas = o => { const c = {}; for (const k in o) { const j = k.split('-')[0]; c[j] = (c[j] || 0) + 1; } return Object.entries(c).map(([j, n]) => `${j}:${n}`).join(' '); };
 // filas: las de partidos.json. Devuelve { '13-tap-esp': { x, y, f, h, gir } }, con los goles en el orden de aquí;
 // `gir` dice que allí el partido está con el local y el visitante al revés
 export function resultados(T, equipos, filas) {
@@ -39,7 +40,9 @@ export function resultados(T, equipos, filas) {
     if (m && !m.b) { if (e !== m.a) m.b = e; } else if (!m || m.cola.length || e !== m.b) { cierra(); m = { a: e, medio: [], cola: [] }; }
   }
   cierra(); for (const k in o) if (!o[k]) delete o[k];
-  const n = Object.keys(o).length; if (n < filas.length * .9) throw new Error(`solo se reconocen ${n} de ${filas.length} partidos`);
+  // Tienen que estar casi todos los que ya se han jugado; de los que quedan, basta con las jornadas que esa web tenga puestas
+  const n = Object.keys(o).length, hechos = filas.filter(l => l[4] !== null), leidos = hechos.filter(l => o[`${l[0]}-${l[3]}-${l[6]}`]).length;
+  if (n < 8 || leidos < hechos.length * .9) throw new Error(`solo se reconocen ${n} de ${filas.length} partidos${n ? `, por jornadas ${porJornadas(o)}` : ''}`);
   return o;
 }
 
@@ -88,7 +91,7 @@ export function goleadores(filas, equipos, marcados, antes = null) {
 /* ---------- con red ---------- */
 export async function pideResultados(equipos, filas) {
   const html = (await pide(RESULTADOS, false)).d;
-  try { return resultados(trozos(html), equipos, filas); } catch (e) { throw new Error(`${e.message} (llegan ${html.length} letras; empieza por «${trozos(html).slice(0, 6).join(' | ').slice(0, 120)}»)`); }
+  try { const R = resultados(trozos(html), equipos, filas); console.log(`La Mina: ${Object.keys(R).length} partidos, por jornadas ${porJornadas(R)}`); return R; } catch (e) { throw new Error(`${e.message} (llegan ${html.length} letras; empieza por «${trozos(html).slice(0, 6).join(' | ').slice(0, 120)}»)`); }
 }
 const EN_PAGINA = `const t = e => (e?.textContent || '').replace(/\\s+/g, ' ').trim(), ms = n => new Promise(r => setTimeout(r, n));
   const tabla = [...document.querySelectorAll('table')].find(x => /Jugador/i.test(t(x.tHead)) && /Gol/i.test(t(x.tHead))), filas = () => [...(tabla?.tBodies[0]?.rows || [])].filter(r => r.cells.length > 3);`;
