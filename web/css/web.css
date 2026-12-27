@@ -379,7 +379,7 @@ abbr { text-decoration: none; }
   .cuerpo.iguales { align-items: stretch; } .en-dos { columns: 2; column-gap: 48px; } .en-dos > * { break-inside: avoid; }
   .de-dos .lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; } .de-dos .lista > :nth-child(2) { border-top: 0; }
   .cuerpo.par > .todo, .cuerpo.dos > .todo { grid-column: 1 / -1; }
-  .col { gap: 20px; }
+  .col { gap: 20px; } .sube { order: 0; } /* en el móvil van al final; aquí, los primeros de su columna */
   .dos > .col + .col .solo-ancho { display: none; } /* la columna estrecha no da para tantas cifras */
   .panel { border: 1px solid var(--linea); border-radius: var(--radio); padding: 22px 24px 24px; gap: 16px; }
   .liga td:last-child, .liga th:last-child { padding-right: 24px; }

@@ -39,11 +39,11 @@ export function partido(id) {
   const acierto = q && j ? (() => { const v = sg === '1' ? q.p1 : sg === 'X' ? q.px : q.p2; return panel(q.fav === sg ? 'El pronóstico acertó' : v < 0.2 ? 'Una sorpresa' : 'El pronóstico falló', `<p>Antes de jugarse, ${sg === 'X' ? 'el empate tenía' : `la victoria ${delC(sg === '1' ? p.a : p.b)} ${nomT(sg === '1' ? p.a : p.b)} tenía`} un ${pc(v)} de opciones.</p>${reparto(p, q)}<p class="nota">Calculado solo con las jornadas anteriores.</p>`); })() : '';
   const html = `${cab}
 <div class="cuerpo dos mezcla"><div class="col">
-  ${j ? acierto.replace('class="panel ', 'class="panel o1 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o1' })}
+  ${j ? acierto.replace('class="panel ', 'class="panel o1 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o7 sube' })}
   ${panel(j ? 'Los dos equipos, hoy' : 'Cómo llegan', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>${comparacion(p.a, p.b, { sede: !j })}`, { cl: 'o3' })}
   ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
 </div><div class="col">
-  ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o2 ')}
+  ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o8 sube ')}
   ${ganchos.partido?.(p) || ''}
   ${[p.a, p.b].map(i => { const l = antes(i); return l.length ? panel(`Los ${NUM[l.length]} ${j ? 'anteriores' : 'últimos'} ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}
   ${otro ? panel(otro.j < p.j ? 'El de la primera vuelta' : 'El de la segunda vuelta', fila(otro, { barra: false, fecha: true }), { cl: 'o5' }) : ''}
