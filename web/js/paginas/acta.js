@@ -8,10 +8,11 @@ export const BALON = '<svg class="balon" viewBox="0 0 24 24" aria-hidden="true">
 const cab = p => `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>`;
 const fuente = A => `<p class="nota">Del acta de la <a href="https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&amp;CodActa=${A.n}&amp;cod_acta=${A.n}" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`;
 
+const ju = (n, id) => id ? `<a class="ju" href="#jugador-${id}">${esc(n)}</a>` : esc(n);
 function hechos(p, A) {
-  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${esc(n)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c, n]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${n ? `<span class="sr">${c === 'r' ? 'Expulsión de' : 'Amarilla a'} </span>${esc(n)}` : c === 'r' ? 'Expulsión' : 'Amarilla'}</span>` }))];
-  const cam = new Map(); for (const [t, s, en, sa] of A.c) { const k = `${t}-${s}`; if (!cam.has(k)) cam.set(k, { t, s, o: 2, v: [] }); cam.get(k).v.push([en, sa]); } // los cambios a la vez, juntos
-  for (const c of cam.values()) l.push({ ...c, h: () => c.v.map(([en, sa]) => `<span class="cam"><span class="en"><span class="sr">Entra </span>${esc(en)}</span><span class="sa"><span class="sr">Sale </span>${esc(sa)}</span></span>`).join('') });
+  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k, id]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${ju(n, id)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c, n, id]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${n ? `<span class="sr">${c === 'r' ? 'Expulsión de' : 'Amarilla a'} </span>${ju(n, id)}` : c === 'r' ? 'Expulsión' : 'Amarilla'}</span>` }))];
+  const cam = new Map(); for (const [t, s, en, sa, ie, is] of A.c) { const k = `${t}-${s}`; if (!cam.has(k)) cam.set(k, { t, s, o: 2, v: [] }); cam.get(k).v.push([ju(en, ie), ju(sa, is)]); } // los cambios a la vez, juntos
+  for (const c of cam.values()) l.push({ ...c, h: () => c.v.map(([en, sa]) => `<span class="cam"><span class="en"><span class="sr">Entra </span>${en}</span><span class="sa"><span class="sr">Sale </span>${sa}</span></span>`).join('') });
   l.sort((x, y) => x.t - y.t || x.o - y.o); let des = false, h = '';
   const pausa = t => `<li class="pausa"><span>${t}</span></li>`;
   for (const x of l) {
@@ -21,7 +22,7 @@ function hechos(p, A) {
   if (!des) h += pausa(`Descanso${A.g ? `, ${m.join('–')}` : ''}`);
   return `<ol class="hechos">${h}${pausa(`Final, ${p.x}–${p.y}`)}</ol>`;
 }
-const gente = (l, k) => `<div class="onces">${l.map(x => `<ul>${x[k].map(([n, q, id]) => `<li><b>${n || ''}</b>${id ? `<a href="#jugador-${id}">${esc(q)}</a>` : `<span>${esc(q)}</span>`}</li>`).join('')}</ul>`).join('')}</div>`;
+const gente = (l, k) => `<div class="onces">${l.map(x => `<ul>${x[k].map(([n, q, id]) => `<li><b>${n || ''}</b>${id ? ju(q, id) : `<span>${esc(q)}</span>`}</li>`).join('')}</ul>`).join('')}</div>`;
 
 // Los dos apartados. Mientras llegan las actas se guarda el sitio, para que la página no dé un salto
 export function delActa(p) {

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actasDe, leeActa, encaja } from '../herramientas/actas.mjs';
 import { corto } from '../herramientas/lee.mjs';
-import { jugadores } from '../web/js/jugadores.js';
+import { jugadores, empareja } from '../web/js/jugadores.js';
 import { leeJson } from '../herramientas/comun.mjs';
 
 const EQ = leeJson('equipos.json'), once = l => Array.from({ length: 11 }, (_, k) => [k + 1, `INVENTADO ${'ABCDEFGHIJK'[k]}${l}, PEPE`]);
@@ -41,4 +41,10 @@ test('cada jugador suma lo suyo, aunque haya dos que se llamen igual', () => {
   assert.deepEqual(v(115, 'tit', 'pj', 'min', 'g', 'pen', 'con', 'contra'), [0, 1, 30, 1, 1, 1, 0]); // entra en el 60
   assert.deepEqual(v(204, 'min', 'ro'), [70, 1]); assert.deepEqual(v(205, 'g', 'pp'), [0, 1]); assert.deepEqual(v(209, 'g', 'min'), [1, 90]); assert.equal(J[103].am, 1);
   assert.deepEqual(jugadores({ [p.id]: { v: 2, l: [] } }, [p]), {}); assert.deepEqual(jugadores(null, [p]), {});
+});
+test('cada nombre de las otras listas va a su ficha, y ante la duda a ninguna', () => {
+  const J = [[1, 'Daniel Uno', 3], [2, 'Ana María Diez', 0], [3, 'Pepe Tres', 2], [4, 'Pepe Tres', 5], [5, 'Lolo', 1], [6, 'Luis Cinco', 4]].map(([id, n, g]) => ({ id, n, g })), v = (l, todo) => { const x = l.map(([n, g]) => ({ n, g })), m = empareja(x, J, (a, j) => a.g === j.g, todo); return x.map(a => m.get(a) || 0); };
+  assert.deepEqual(v([['Dani Uno', 3], ['María Diez', 9], ['Pepe Tres', 5], ['Lolo Seis', 7], ['Luis Siete', 1], ['Dani Siete', 9]], false), [1, 2, 0, 0, 0, 0]);
+  assert.deepEqual(v([['Dani Uno', 3], ['María Diez', 9], ['Pepe Tres', 5], ['Lolo Seis', 7], ['Luis Siete', 1], ['Dani Siete', 9]], true), [1, 2, 4, 5, 0, 0]);
+  assert.deepEqual(v([['Luis Seis', 4]], true), [6]); // mismo nombre y mismos goles: es el segundo apellido
 });

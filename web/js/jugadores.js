@@ -28,3 +28,23 @@ export function jugadores(actas, partidos) {
   }
   return J;
 }
+
+/* ---------- quién es quién ---------- */
+// La Mina y los comunicados no llevan el número de ficha y escriben los nombres a su manera: «Dani Burgue» es Daniel Burgue
+const APODO = { alex: 'alejandro', nacho: 'ignacio', pepe: 'jose', paco: 'francisco', kiko: 'francisco', kike: 'enrique', quique: 'enrique', charly: 'carlos', jony: 'jonathan', jonatan: 'jonathan' };
+const trozos = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').split(' ').filter(t => t.length > 1 && !/^(de|del|la|las|los|da|do|dos|el|y)$/.test(t));
+const igual = (a, b) => a === b || APODO[a] === b || APODO[b] === a || (Math.min(a.length, b.length) > 2 && (a.startsWith(b) || b.startsWith(a)));
+const dentro = (a, b) => { const [c, l] = a.length <= b.length ? [a, [...b]] : [b, [...a]]; return c.every(t => { const k = l.findIndex(x => igual(t, x)); if (k >= 0) l.splice(k, 1); return k >= 0; }) && c.length; };
+// lista: [{ n }] de un equipo; suyos: sus jugadores; mismos(x, j): si las cuentas de los dos son las mismas; todo: si ya están todas las actas.
+// Devuelve Map(x → id). Va de lo más seguro a lo menos, y solo vale si no hay otro candidato: ante la duda, sin ficha
+export function empareja(lista, suyos, mismos, todo) {
+  const o = new Map(), L = lista.map(x => [x, trozos(x.n)]), J = suyos.map(j => [j, trozos(j.n)]), junto = a => a.join(' ');
+  const reglas = [(a, b) => junto(a) === junto(b), (a, b) => dentro(a, b) > 1, ...(todo ? [(a, b, x, j) => mismos(x, j) && junto(a) === junto(b), (a, b, x, j) => mismos(x, j) && a.some(t => b.some(u => igual(t, u)))] : [])];
+  // En algún equipo el acta trae solo el mote o un apellido: vale si nadie más del equipo lo comparte
+  if (todo) reglas.push((a, b, x, j) => b.length === 1 && a.some(t => igual(t, b[0])) && !J.some(([k, c]) => k !== j && !o.has(x) && ![...o.values()].includes(k.id) && c.some(u => a.some(t => igual(t, u)))));
+  for (const r of reglas) {
+    const cogidos = new Set(o.values()), l = L.filter(([x]) => !o.has(x)), js = J.filter(([j]) => !cogidos.has(j.id)), pares = l.map(([x, a]) => [x, js.filter(([j, b]) => r(a, b, x, j)).map(([j]) => j.id)]);
+    for (const [x, c] of pares) if (c.length === 1 && pares.filter(p => p[1].includes(c[0])).length === 1) o.set(x, c[0]);
+  }
+  return o;
+}

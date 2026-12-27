@@ -17,7 +17,7 @@ import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], raiz = document.documentElement;
 export const PAGINAS = { inicio, partidos, partido, tabla, evolucion, equipos, campos, equipo, jugador, goles, goleadores, rachas, tarjetas: vTarjetas, prevision, animar, quiniela, comparar };
 const NAV = [['inicio', 'Inicio', ''], ['partidos', 'Partidos', 'partidos'], ['tabla', 'Tabla', 'tabla'], ['goles', 'Estadísticas', 'goles'], ['prevision', 'Previsión', 'prevision'], ['equipos', 'Equipos', 'equipos']];
-const CON_ACTAS = ['partido', 'equipo', 'jugador'];
+const CON_ACTAS = ['partido', 'equipo', 'jugador', 'goleadores', 'tarjetas'];
 let ahora = null, vuelo = null;
 
 /* ---------- marco ---------- */
@@ -101,7 +101,7 @@ document.addEventListener('change', e => {
 /* ---------- datos ---------- */
 let visto = Date.now();
 export async function trae() { const r = await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
-// Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en el primer partido, equipo o jugador
+// Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en la primera página que las usa
 let actas = null;
 function pideActas() {
   if (window.LIGA || !S.conActa.size) return;

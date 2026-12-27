@@ -19,7 +19,7 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - `web/js/nucleo.js`: las cuentas, sin página. `web/js/liga.js`: junta los datos en `S` y pone nombres y frases.
 - `web/js/app.js`: menú, direcciones (`#tabla`, `#equipo-car`, `#partido-14-pil-car`) y todos los clics, por su atributo `data-`. `web/js/ui.js`: lo que el visitante tiene elegido.
 - `web/js/paginas/`: cada página es una función que devuelve `{ titulo, nav, html, graf }`. `web/js/piezas.js`: lo que se repite (paneles, filas, iconos). `web/js/graficos.js`: los gráficos.
-- `web/js/jugadores.js`: las cuentas de cada jugador, sacadas de las actas; la plantilla y su página están en `web/js/paginas/jugador.js` (`#jugador-<número de ficha>`). Se le sigue por ese número, no por el nombre, porque hay compañeros que se llaman igual.
+- `web/js/jugadores.js`: las cuentas de cada jugador, sacadas de las actas; la plantilla y su página están en `web/js/paginas/jugador.js` (`#jugador-<número de ficha>`). Se le sigue por ese número, no por el nombre, porque hay compañeros que se llaman igual. Los goleadores y las tarjetas llegan sin número: `empareja` les busca la ficha y, ante la duda, los deja sin ella.
 - `web/js/compartir.js`: las imágenes que se comparten. `web/js/escudos.js` y `web/js/camisetas.js`: escudos, camisetas y telas.
 - `web/css/web.css`: todos los estilos. Primero el móvil; lo ancho, a partir de 620 y de 980 px.
 - Un partido se llama `<jornada>-<local>-<visitante>`: `14-pil-car`. Equipos: tap Tapia, sal Salas, ver Versalles, pil Pillarno, lla Llaranes, pod Podes, cam Los Campos, car La Caridad, his Hispano B, boa Boal, cas Castros, mar Marino, rai Raíces, bel Belmonte, esp La Espina, bar Barcia B.
@@ -32,6 +32,8 @@ Hacen falta Node 22 o más nuevo y Chrome. No hay dependencias ni nada que compi
 - Los resultados, siempre con los mismos colores: verde, ganado; amarillo, empatado; rojo, perdido.
 - El menú, igual en el ordenador y en el móvil: Inicio, Partidos, Tabla, Estadísticas, Previsión y Equipos. «Campos y viajes» va dentro de Equipos. Arriba solo están el menú y el botón del tema, sin título; al pie no hay enlaces a otras páginas.
 - Botón de tema claro u oscuro arriba a la derecha.
+- El nombre de un jugador, salga donde salga, lleva a su ficha.
+- Las camisetas llevan en el pecho el escudo de verdad de cada club.
 - En la clasificación, los cinco últimos resultados por colores al lado del nombre. La vista normal es la que hay: probó una más apretada con todas las cifras y le gustaba más esta. Lo demás sale con el botón «Vista extendida».
 - Al añadir la web al móvil sale el logo que mandó (`web/img/app-*.png`); en la pestaña del navegador, el escudo.
 - Quitado a petición suya, y no se vuelve a poner:

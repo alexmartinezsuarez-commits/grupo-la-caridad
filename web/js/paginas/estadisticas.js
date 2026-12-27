@@ -5,6 +5,7 @@ import { barras } from '../graficos.js';
 import { escudo } from '../escudos.js';
 import { ui, ganchos } from '../ui.js';
 import { PEST } from './goleadores.js';
+import { adonde } from './jugador.js';
 
 const C = i => N.cifras(S.hist[i]), por = (v, i) => n1(v / (S.fila[i].pj || 1));
 
@@ -44,7 +45,7 @@ export function rachas() {
 }
 
 /* ---------- tarjetas ---------- */
-const amonestado = (x, r) => `<a class="suyo gol${mio(x.e) ? ' mio' : ''}" href="#equipo-${x.e}">${escudo(x.e, 28)}<span class="q"><b>${esc(x.n)}</b><span>${nomT(x.e)}</span></span>${r}</a>`;
+const amonestado = (x, r) => `<a class="suyo gol${mio(x.e) ? ' mio' : ''}" href="${adonde(x)}">${escudo(x.e, 28)}<span class="q"><b>${esc(x.n)}</b><span>${nomT(x.e)}</span></span>${r}</a>`;
 const cartas = x => `<span class="cartas">${x.am ? `<span><i class="tar"></i>${x.am}<span class="sr"> ${x.am === 1 ? 'amarilla' : 'amarillas'}</span></span>` : ''}${x.ex ? `<span><i class="tar r"></i>${x.ex}<span class="sr"> ${x.ex === 1 ? 'expulsión' : 'expulsiones'}</span></span>` : ''}</span>`;
 export function listaTarjetas() {
   const e = ui.tarE, l = S.castigos.filter(x => !e || x.e === e), n = e || ui.tarTodos ? l.length : 15;
