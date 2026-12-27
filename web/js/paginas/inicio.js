@@ -2,7 +2,7 @@
 import { S, N, CASA, nom, nomT, lista as enLista, marcan, puesto, plural, pc, fCorta, pron, metaDe, apoyos, frases, jornada, tarjetas } from '../liga.js';
 import { esc, panel, enlace, duelo, cuandoTxt, reparto, porDias, suyo, lista, fila, barra, frasesHtml, conRes, datosGol, insignia, cifras, mio, icono } from '../piezas.js';
 import { lineaPuesto, golAgol } from '../graficos.js';
-import { tablaCorta } from './tabla.js';
+import { tablaCorta, botonVista } from './tabla.js';
 import { suyosGol, deMina } from './goleadores.js';
 import { escudo } from '../escudos.js';
 import { ganchos } from '../ui.js';
@@ -44,7 +44,7 @@ export function inicio() {
     ${panel(`${f.gf} goles a favor y ${f.gc} en contra`, `<div class="rueda" data-graf="gg"></div><p class="nota">Cada bola es un gol: llenas, los que marca; huecas, los que encaja. En medio, el rival.</p>${marcan(i).length ? `<h3>Quién los marca</h3>${suyosGol(marcan(i).slice(0, 4))}${deMina()}` : ''}`, { mas: enlace(marcan(i).length ? '#goleadores' : '#goles', marcan(i).length ? 'Goleadores' : 'Goles'), cl: 'o6' })}
   </div>
   <div class="col">
-    ${panel('Clasificación', tablaCorta(i), { mas: enlace('#tabla', 'Completa'), cl: 'o1' })}
+    ${panel('Clasificación', tablaCorta(i) + botonVista(), { mas: enlace('#tabla', 'Completa'), cl: 'o1' })}
     ${panel(`Resultados de la jornada ${u}`, lista(jornada(u).filter(N.jugado), x => fila(x)), { mas: enlace(`#partidos-j${u}`, 'Ver más'), cl: 'o5' })}
     ${panel('En qué se distingue', frasesHtml(frases(i).slice(0, 5)), { cl: 'o7' })}
     ${T ? panel('Tarjetas del equipo', `${cifras([[T.am, T.am === 1 ? 'amarilla' : 'amarillas'], [T.dob + T.roj, T.dob + T.roj === 1 ? 'expulsión' : 'expulsiones'], [T.bajas, T.bajas === 1 ? 'sancionado ahora' : 'sancionados ahora'], [T.aper, 'a una amarilla de la sanción']], 2)}${ganchos.inicio?.(i) || ''}`, { mas: enlace('#tarjetas', 'Todo el grupo'), cl: 'o8' }) : ''}
