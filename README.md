@@ -1,0 +1,71 @@
+# Grupo de La Caridad
+
+Web con los resultados, la clasificación, las estadísticas y las previsiones de la **Tercera Asturfútbol, Grupo 3** (temporada 2026/27), el grupo de La Caridad CF.
+
+**https://alexmartinezsuarez-commits.github.io/grupo-la-caridad/**
+
+![Los dieciséis equipos del grupo](web/img/previa.png)
+
+## Qué tiene
+
+- **Inicio**: el próximo partido, las opciones de acabar entre los cinco primeros y cómo llega el equipo. Se puede poner cualquier otro equipo en la portada.
+- **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha y se puede compartir como imagen.
+- **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
+- **Estadísticas**: goles de cada equipo, goleadores del grupo, las rachas más largas partido a partido y tarjetas.
+- **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
+- **Equipos**: ficha de cada uno, camisetas, campos y kilómetros de cada viaje.
+- Calendario de cada equipo al que suscribirse desde el móvil, tema claro u oscuro y uso sin conexión.
+
+## Se actualiza sola
+
+`.github/workflows/web.yml` busca datos nuevos cada media hora los sábados por la tarde y los domingos, y dos o tres veces al día entre semana. Si no hay nada nuevo, no vuelve a publicar. Si hay cambios los guarda en `datos/`, rehace las previsiones y publica la web. Se puede lanzar a mano en la pestaña *Actions* → *Actualizar y publicar la web* → *Run workflow*.
+
+Hay dos webs de origen, y cada pasada les hace nueve o diez consultas en total, con pausas y diciendo quién pregunta:
+
+- [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
+- [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
+
+Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
+
+Si una de las dos no contesta, o si lo que llega no cuadra (desaparecen resultados, las tarjetas bajan de golpe, a un equipo le salen más goleadores que goles), se queda con los últimos datos buenos.
+
+> La primera vez hay que elegir **GitHub Actions** en *Settings → Pages → Source*.
+
+## Cómo está hecho
+
+Sin dependencias: HTML, CSS y JavaScript a pelo, y Node 22 para preparar los datos.
+
+| Carpeta | Qué hay |
+| --- | --- |
+| `web/` | La web: `js/nucleo.js` son las cuentas, `js/liga.js` junta los datos, `js/paginas/` es cada página |
+| `datos/` | Equipos, partidos, lo que cambia con La Mina, lo confirmado a mano, tarjetas contadas por equipo, titulares y previsiones |
+| `herramientas/` | Buscar datos, calcular previsiones, preparar la web y las vistas previas |
+| `pruebas/` | Pruebas de la lectura de datos y de las cuentas, con dos webs de origen de mentira |
+
+```sh
+npm run ver     # prepara la web y la enseña en http://127.0.0.1:8080
+npm test        # pasa las pruebas
+```
+
+### Las previsiones
+
+Para cada equipo se estima cuánto marca y cuánto encaja, según sus rivales y la ventaja de jugar en casa (un modelo de Poisson con la corrección de Dixon y Coles). Con eso se juega 60.000 veces lo que queda de liga y se cuenta en qué puesto acaba cada uno. En *¿Y si…?* se ve cuántas veces ha acertado.
+
+## Los escudos
+
+Los escudos pertenecen a cada club y aquí solo sirven para identificar a los equipos. Están en `web/escudos/`, en dos tamaños y con el fondo transparente (`herramientas/escudo.py` los prepara a partir de cualquier imagen). Si falta el de un equipo, la web enseña un dibujo propio hecho con sus colores. El logo que sale al añadir la web a la pantalla de inicio del móvil lo prepara `herramientas/logo.py`.
+
+Si llevas un club y prefieres que no salga el vuestro, abre una incidencia y se cambia.
+
+## Los nombres
+
+En este repositorio no hay nombres de jugadores.
+
+- **Tarjetas**: es fútbol aficionado, así que se guardan y se enseñan contadas por equipo. Los comunicados se leen para hacer la cuenta, pero ningún nombre llega a `datos/`.
+- **Goleadores**: la web los enseña con el nombre que les pone La Mina del Fútbol. La lista va en la web publicada y no se guarda aquí (`datos/goleadores.json` está en `.gitignore`), para que quien pida a La Mina que lo quite desaparezca también de esta web, sin dejar rastro en el historial.
+
+## Créditos
+
+Datos de [futbolasturiano.es](https://www.futbolasturiano.es/). Goleadores de [La Mina del Fútbol](https://www.laminadelfutbol.es/). Colores de las camisetas según [Football Kit Archive](https://www.footballkitarchive.com/) y Wikipedia. Mapa de [OpenStreetMap](https://www.openstreetmap.org/copyright) y rutas de [OSRM](https://project-osrm.org/). Tipografía [Archivo](https://github.com/Omnibus-Type/Archivo), con licencia OFL.
+
+Web de aficionado, sin relación con la federación ni con los clubes.
