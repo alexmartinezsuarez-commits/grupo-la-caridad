@@ -44,10 +44,25 @@ export function rachas() {
 }
 
 /* ---------- tarjetas ---------- */
+const amonestado = (x, r) => `<a class="suyo gol${mio(x.e) ? ' mio' : ''}" href="#equipo-${x.e}">${escudo(x.e, 28)}<span class="q"><b>${esc(x.n)}</b><span>${nomT(x.e)}</span></span>${r}</a>`;
+const cartas = x => `<span class="cartas">${x.am ? `<span><i class="tar"></i>${x.am}<span class="sr"> ${x.am === 1 ? 'amarilla' : 'amarillas'}</span></span>` : ''}${x.ex ? `<span><i class="tar r"></i>${x.ex}<span class="sr"> ${x.ex === 1 ? 'expulsión' : 'expulsiones'}</span></span>` : ''}</span>`;
+export function listaTarjetas() {
+  const e = ui.tarE, l = S.castigos.filter(x => !e || x.e === e), n = e || ui.tarTodos ? l.length : 15;
+  return `<div class="lista">${l.slice(0, n).map(x => amonestado(x, cartas(x))).join('')}</div>${n < l.length ? `<div class="bots"><button class="bot sec" data-tartodos>Ver los ${l.length}</button></div>` : ''}`;
+}
+function conNombres() {
+  const b = S.castigos.filter(x => x.pend).sort((a, c) => c.pend - a.pend), a = S.castigos.filter(x => x.aper), nota = '<p class="nota">Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo.</p>';
+  return `<div class="cuerpo par"><div class="col">
+  ${panel('Bajas para el próximo partido', `${b.length ? `<div class="lista">${b.map(x => amonestado(x, `<span class="r p">${plural(x.pend, 'partido', 'partidos')}</span>`)).join('')}</div>` : '<p>No hay nadie sancionado.</p>'}${nota}`)}
+  ${a.length ? panel('A una amarilla de la sanción', `<div class="lista">${a.map(x => amonestado(x, cartas({ am: x.am }))).join('')}</div><p class="nota">Cinco amarillas son un partido de sanción.</p>`) : ''}
+</div><div class="col">
+  ${panel('Quién lleva más tarjetas', `<div class="fichas" role="group" aria-label="De qué equipo"><button class="ficha" data-tare="" aria-pressed="${!ui.tarE}">Todos</button>${[S.yo, ...S.tabla.map(r => r.id).filter(i => i !== S.yo)].filter(i => S.castigos.some(x => x.e === i)).map(i => `<button class="ficha esc-f" data-tare="${i}" aria-pressed="${ui.tarE === i}" aria-label="${esc(nom(i))}" title="${esc(nom(i))}">${escudo(i, 26)}</button>`).join('')}</div><div id="lista-tar" style="display:grid;gap:10px">${listaTarjetas()}</div>`)}
+</div></div>`;
+}
 export function vTarjetas() {
   const T = IDS.map(i => ({ i, ...tarjetas(i) })).filter(t => t.por).sort((a, b) => b.porP - a.porP || b.puntos - a.puntos); if (!T.length) return null;
   const am = T.reduce((a, t) => a + t.am, 0), ex = T.reduce((a, t) => a + t.dob + t.roj, 0), u = T[T.length - 1], suyas = ganchos.tarjetas?.(), ba = T.filter(t => t.bajas || t.aper).sort((a, b) => b.bajas - a.bajas || b.aper - a.aper);
   const html = `${titulo('Tarjetas', `${am} amarillas y ${ex} expulsiones en ${S.tarjetas.hasta} jornadas. ${nomT(T[0].i)} es el equipo más castigado y ${nomT(u.i)} el más limpio.`, { pest: pestanas(PEST, 'tarjetas') })}
-${suyas ? `<div class="cuerpo par">${suyas.map(c => `<div class="col">${c}</div>`).join('')}</div>` : `<div class="cuerpo">${panel('Bajas para el próximo partido', `<table><thead><tr><th class="l">Equipo</th><th>Sancionados</th><th>A una amarilla</th></tr></thead><tbody>${ba.map(t => `<tr><td class="l"><a style="display:flex;gap:9px;align-items:center;font-weight:600${mio(t.i) ? ';color:var(--yo)' : ''}" href="#equipo-${t.i}">${conEsc(t.i)}</a></td><td>${t.bajas || '–'}</td><td>${t.aper || '–'}</td></tr>`).join('')}</tbody></table><p class="nota">Cinco amarillas son un partido de sanción. Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo. Aquí no salen nombres, solo cuántos son.</p>`)}</div>`}`;
+${suyas ? `<div class="cuerpo par">${suyas.map(c => `<div class="col">${c}</div>`).join('')}</div>` : S.castigos.length ? conNombres() : `<div class="cuerpo">${panel('Bajas para el próximo partido', `<table><thead><tr><th class="l">Equipo</th><th>Sancionados</th><th>A una amarilla</th></tr></thead><tbody>${ba.map(t => `<tr><td class="l"><a style="display:flex;gap:9px;align-items:center;font-weight:600${mio(t.i) ? ';color:var(--yo)' : ''}" href="#equipo-${t.i}">${conEsc(t.i)}</a></td><td>${t.bajas || '–'}</td><td>${t.aper || '–'}</td></tr>`).join('')}</tbody></table><p class="nota">Cinco amarillas son un partido de sanción. Calculado con los comunicados publicados: un recurso o un cambio del comité puede variarlo. Aquí no salen nombres, solo cuántos son.</p>`)}</div>`}`;
   return { titulo: 'Tarjetas', nav: 'goles', html };
 }

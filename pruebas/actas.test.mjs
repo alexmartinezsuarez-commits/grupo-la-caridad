@@ -1,7 +1,8 @@
 // Lectura de las actas de la federación, con un acta de mentira del mismo formato y jugadores inventados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actasDe, leeActa, encaja, corto } from '../herramientas/actas.mjs';
+import { actasDe, leeActa, encaja } from '../herramientas/actas.mjs';
+import { corto } from '../herramientas/lee.mjs';
 import { leeJson } from '../herramientas/comun.mjs';
 
 const EQ = leeJson('equipos.json'), once = l => Array.from({ length: 11 }, (_, k) => [k + 1, `INVENTADO ${'ABCDEFGHIJK'[k]}${l}, PEPE`]);

@@ -9,7 +9,7 @@ import { partidos } from './paginas/partidos.js';
 import { partido } from './paginas/partido.js';
 import { tabla, evolucion } from './paginas/tabla.js';
 import { equipos, campos, equipo } from './paginas/equipos.js';
-import { goles, rachas, vTarjetas, listaGoles } from './paginas/estadisticas.js';
+import { goles, rachas, vTarjetas, listaGoles, listaTarjetas } from './paginas/estadisticas.js';
 import { goleadores, listaGoleadores } from './paginas/goleadores.js';
 import { prevision, animar, quiniela, comparar, tablaQuiniela, resumenQuiniela } from './paginas/prevision.js';
 
@@ -79,6 +79,7 @@ document.addEventListener('click', e => {
   if (d.sel) { const k = ui.sel.indexOf(d.sel); if (k >= 0) { if (ui.sel.length > 1) ui.sel.splice(k, 1); } else { ui.sel.push(d.sel); if (ui.sel.length > 4) ui.sel.splice(ui.sel[0] === S.yo ? 1 : 0, 1); } return repinta(); }
   if (d.metrica) { ui.metrica = d.metrica; $$('[data-metrica]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lista-goles').innerHTML = listaGoles(); return centra(); }
   if (d.gole != null || 'goltodos' in d) { if (d.gole != null) ui.golE = d.gole; else ui.golTodos = true; $$('[data-gole]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gole === ui.golE)); $('#lista-gol').innerHTML = listaGoleadores(); return centra(); }
+  if (d.tare != null || 'tartodos' in d) { if (d.tare != null) ui.tarE = d.tare; else ui.tarTodos = true; $$('[data-tare]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tare === ui.tarE)); $('#lista-tar').innerHTML = listaTarjetas(); return centra(); }
   if (d.qj) { ui.qj = +d.qj; ahora = { ...ahora, a: '' }; return repinta(); }
   if (d.marca) { marca(d.p, d.marca); const m = marcas()[d.p]; $$(`[data-p="${d.p}"]`).forEach(x => x.setAttribute('aria-pressed', x.dataset.marca === m)); return setTimeout(actualizaQ, 30); }
   if (d.rellena) { const M = { ...marcas() }; jornada(+d.rellena).filter(p => !N.jugado(p)).forEach(p => { M[p.id] ||= pron(p).fav; }); ponMarcas(M); ganchos.guardaMarcas?.(M, `${d.rellena}-`); return repinta(); }

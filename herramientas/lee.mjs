@@ -9,6 +9,17 @@ export const texto = html => letras(html.replace(/<(script|style)\b[\s\S]*?<\/\1
 export const llano = s => s.normalize('NFD').replace(/[\u0300-\u036f]|\p{Cf}/gu, '').replace(/ı/g, 'i').toLowerCase().replace(/[‘’'"«»“”`´.]/g, '').replace(/\s+/g, ' ').trim();
 const entero = v => { const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v; return Number.isInteger(n) && n >= 0 && n < 60 ? n : null; };
 
+/* ---------- nombres ---------- */
+// Las actas y los comunicados mezclan apellidos con tilde y sin ella: a los más corrientes se les pone
+const TILDE = Object.fromEntries('Álvarez Benítez Díaz Díez Domínguez Fernández García Gómez González Gutiérrez Hernández Ibáñez Jiménez López Márquez Martín Martínez Méndez Menéndez Muñiz Núñez Peláez Pérez Ramírez Rodríguez Sánchez Suárez Vázquez Velázquez Adán Adrián Álex Andrés Ángel Aarón César Cristóbal Germán Héctor Iván Jesús Joaquín José Julián Martín Matías Nicolás Óscar Ramón Raúl Rubén Saúl Sebastián Tomás Víctor Álvaro'.split(' ').map(n => [llano(n), n]));
+const PARTE = /^(de|del|la|las|los|da|do|dos|van|von|el|san|y)$/i;
+const mayus = p => TILDE[llano(p)] || p.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+// «LOPEZ RODRIGUEZ, MANUEL» → «Manuel López». El primer apellido lleva sus partículas: «DE LA FUENTE GIL» → «de la Fuente»
+export function corto(t) {
+  const [ap, no = ''] = t.replace(/\s+/g, ' ').trim().split(/\s*,\s*/), a = ap.split(' '); let k = 0; while (k < a.length - 1 && PARTE.test(a[k])) k++;
+  return [...no.split(' ').filter(Boolean).map(mayus), ...a.slice(0, k + 1).map(p => PARTE.test(p) ? p.toLowerCase() : mayus(p))].join(' ');
+}
+
 /* ---------- partidos de la API ---------- */
 // equipos: { tap: { fid, slug, n, c }, … }. Devuelve [{ a, b, f, h, x, y }]
 export function partidosApi(lista, equipos) {
@@ -67,7 +78,7 @@ export function deQuien(club, equipos) { // «Real Tapia C.F. "A"» → tap. Los
   return null;
 }
 const TIPO = t => /ACUMULACI/.test(t) ? 'C' : /DOBLE AMONESTACI/.test(t) ? 'D' : /INFRACCI|REGLAS DE JUEGO/.test(t) ? 'E' : /OTRAS SUSPENSIONES/.test(t) ? 'O' : /AMONESTACI/.test(t) ? 'A' : null;
-// Devuelve [[jornada, quién, tipo, partidos, equipo]]. «Quién» solo sirve para llevar la cuenta en memoria: no se guarda en ningún sitio.
+// Devuelve [[jornada, quién, tipo, partidos, equipo, nombre]]. «Quién» es el nombre sin tildes, para que la cuenta sea la misma aunque un día lo escriban de otra forma.
 export function sanciones(html, equipos) {
   const o = [], h = html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|h\d|li|div|blockquote)>/gi, '\n').replace(/<(h\d)[^>]*>/gi, '\n@@ '), lineas = letras(h.replace(/<[^>]+>/g, '')).replace(/\u00a0/g, ' ').split('\n').map(l => l.trim()).filter(Boolean);
   let j = 0, tipo = null, jug = true;
@@ -81,21 +92,31 @@ export function sanciones(html, equipos) {
     // El último paréntesis antes de la sanción es el club: «APELLIDOS, NOMBRE «APODO» (Club "A") 1 partido…»
     const m = /^(.+?)\s*\(([^()]*)\)\s*(.*)$/.exec(t); if (!m) continue; const eq = deQuien(m[2], equipos); if (!eq) continue;
     const quien = llano(m[1].replace(/[«"“].*$/, '')).replace(/[^a-z ,]/g, ''), k = tipo === 'A' ? 0 : +(/(\d+)\s*partido/i.exec(m[3])?.[1] || (tipo === 'O' ? 0 : 1));
-    o.push([j, quien, tipo, k, eq]);
+    o.push([j, quien, tipo, k, eq, m[1].replace(/[«"“].*$/, '').trim()]);
   }
   return o;
 }
 // Junta los comunicados: si uno repite lo de otro, cuenta una vez
-export function cuentaTarjetas(filas, partidos, ids, { fichas, historial }) {
+function porJugador(filas, partidos, { fichas }) {
   const vistas = new Set(), T = [], J = {}; let hasta = 0;
   for (const [j, q, t, k, e] of filas) { const id = `${e}|${q}`, c = `${j}|${id}|${t}`; if (vistas.has(c)) continue; vistas.add(c); J[id] = { e }; T.push([j, id, t, k]); hasta = Math.max(hasta, j); }
-  const F = Object.values(fichas(T, partidos, J)), eq = {};
+  return { hasta, F: Object.values(fichas(T, partidos, J)) };
+}
+// Las de cada equipo, sin nombres: es lo que se guarda en el repositorio
+export function cuentaTarjetas(filas, partidos, ids, N) {
+  const { hasta, F } = porJugador(filas, partidos, N), eq = {};
   for (const i of ids) {
     const l = F.filter(f => f.eq === i), por = {};
     for (const f of l) for (const c of f.lista) { const n = { A: 0, C: 0, D: 1, E: 2 }[c.t]; if (n !== undefined) (por[c.j] ||= [0, 0, 0])[n]++; }
     eq[i] = { por, bajas: l.filter(f => f.pend > 0).length, aper: l.filter(f => f.aper && !f.pend).length };
   }
   return { hasta, equipos: eq };
+}
+// Las de cada jugador, que solo van en la web publicada: { equipo: [[nombre, amarillas, expulsiones, partidos de sanción que le quedan, 1 si está a una amarilla]] }
+export function castigos(filas, partidos, ids, N) {
+  const nombre = {}, tildes = s => s.normalize('NFD').length; for (const [, q, , , e, n] of filas) { const k = `${e}|${q}`; if (!nombre[k] || tildes(n) > tildes(nombre[k])) nombre[k] = n; }
+  const { F } = porJugador(filas, partidos, N), v = f => [corto(nombre[f.id]), f.am, f.dob + f.roj, f.pend, f.aper && !f.pend ? 1 : 0];
+  return Object.fromEntries(ids.map(i => [i, F.filter(f => f.eq === i).map(v).sort((a, b) => b[1] + b[2] - a[1] - a[2] || a[0].localeCompare(b[0], 'es'))]));
 }
 
 /* ---------- titulares ---------- */

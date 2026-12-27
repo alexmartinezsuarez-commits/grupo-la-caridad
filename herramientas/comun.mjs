@@ -19,7 +19,7 @@ export function conMina(filas, m) {
   return filas.map(([j, f, h, a, x, y, b]) => { if (G.has(`${j}-${a}-${b}`)) [a, x, y, b] = [b, y, x, a]; const id = `${j}-${a}-${b}`, r = x === null && m.solo[id], t = x === null && m.horas[id]; return [j, t ? t[0] : f, t ? t[1] : h, a, r ? r[0] : x, r ? r[1] : y, b]; });
 }
 export function datos() {
-  const mina = leeJson('mina.json', null); return { equipos: leeJson('equipos.json'), partidos: conMina(leeJson('partidos.json'), mina), mina, goleadores: leeJson('goleadores.json', null), tarjetas: leeJson('tarjetas.json'), noticias: leeJson('noticias.json', []), hecho: leeJson('hecho.json'), prevision: leeJson('prevision.json', null) };
+  const mina = leeJson('mina.json', null); return { equipos: leeJson('equipos.json'), partidos: conMina(leeJson('partidos.json'), mina), mina, goleadores: leeJson('goleadores.json', null), castigos: leeJson('castigos.json', null), tarjetas: leeJson('tarjetas.json'), noticias: leeJson('noticias.json', []), hecho: leeJson('hecho.json'), prevision: leeJson('prevision.json', null) };
 }
 // Dirección pública de la web, según el repositorio en el que corre
 export function direccion() {

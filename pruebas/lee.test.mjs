@@ -27,6 +27,8 @@ test('las sanciones salen del bloque del Grupo 3 y de nadie más', () => {
   const c = L.cuentaTarjetas([...r, ...r], partidos.map(p => ({ ...p, id: `${p.j}-${p.a}-${p.b}`, ...(p.j > 13 && { x: null, y: null }) })), ids, N); // repetido: cuenta una vez
   assert.deepEqual(c.equipos.car.por, { 13: [1, 0, 0] }); assert.deepEqual(c.equipos.boa.por, { 13: [0, 0, 1] }); assert.equal(c.equipos.boa.bajas, 1); assert.equal(c.hasta, 13);
   assert.ok(!/UNO|CINCO|ANA/i.test(JSON.stringify(c)), 'ningún nombre llega a lo que se guarda');
+  const q = L.castigos([...r, ...r], partidos.map(p => ({ ...p, id: `${p.j}-${p.a}-${p.b}`, ...(p.j > 13 && { x: null, y: null }) })), ids, N); // los nombres van aparte
+  assert.deepEqual(q.car, [['Ana Uno', 1, 0, 0, 0]]); assert.deepEqual(q.boa, [['Raúl Cinco', 0, 1, 5, 0]]); assert.deepEqual(q.tap, []);
 });
 test('los titulares son los de los equipos del grupo', () => {
   const p = (t, u = 'https://www.futbolasturiano.es/x/') => ({ date: '2026-12-20T11:19:23', link: u, title: { rendered: t } });

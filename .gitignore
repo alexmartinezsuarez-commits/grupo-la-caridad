@@ -4,3 +4,4 @@ node_modules/
 # Lleva nombres: vive en la web publicada, no en el historial del repositorio
 datos/goleadores.json
 datos/actas.json
+datos/castigos.json

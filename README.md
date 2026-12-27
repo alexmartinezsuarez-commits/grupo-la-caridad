@@ -62,7 +62,7 @@ Si llevas un club y prefieres que no salga el vuestro, abre una incidencia y se 
 
 En este repositorio no hay nombres de jugadores.
 
-- **Tarjetas**: es fútbol aficionado, así que las sanciones se guardan y se enseñan contadas por equipo. Los comunicados se leen para hacer la cuenta, pero ningún nombre llega a `datos/`.
+- **Tarjetas**: en el repositorio se guardan contadas por equipo (`datos/tarjetas.json`). Las de cada jugador, con su nombre, van en `datos/castigos.json`, que no se guarda aquí, solo en la web publicada. Salen de los comunicados de sanciones que publica futbolasturiano.es.
 - **Actas**: van en `datos/actas.json`, que tampoco se guarda aquí, solo en la web publicada. Llevan los nombres de quienes jugaron, marcaron o vieron una tarjeta.
 - **Goleadores**: la web los enseña con el nombre que les pone La Mina del Fútbol. La lista va en la web publicada y no se guarda aquí (`datos/goleadores.json` está en `.gitignore`), para que quien pida a La Mina que lo quite desaparezca también de esta web, sin dejar rastro en el historial.
 

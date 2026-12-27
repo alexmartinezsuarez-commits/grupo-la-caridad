@@ -44,16 +44,20 @@ const aObjetos = l => l.map(([j, f, h, a, x, y, b]) => ({ id: `${j}-${a}-${b}`, 
 const oficial = await intenta('Clasificación', async () => L.tablaApi((await pide(`${API}/sportspress/v2/sp_table/${TABLA}?_fields=id,data`)).d, D.equipos)), dif = L.compara(tabla, oficial);
 if (dif?.length) avisos.push(`La clasificación no coincide con la publicada en: ${dif.map(i => D.equipos[i].c).join(', ')}`);
 
+/* lo que lleva nombres no se guarda en el repositorio: está en la web publicada y de ahí se coge mientras no haya otra cosa */
+const web = await intenta('La web publicada', async () => { const r = await fetch(`${direccion()}datos/liga.json?${Date.now()}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); });
+
 /* sanciones: se leen enteras solo si hay un comunicado o un resultado nuevo */
-let tarjetas = D.tarjetas;
+let tarjetas = D.tarjetas, castigos = web?.castigos || D.castigos;
 await intenta('Sanciones', async () => {
   const q = `${API}/wp/v2/posts?categories=${CATEGORIA}&search=Sanciones&after=2026-09-20T00:00:00&per_page=100`, l = (await pide(`${q}&_fields=id,modified,slug`)).d.filter(p => /^sanciones/.test(p.slug)), sello = l.map(p => `${p.id}:${p.modified}`).sort().join().replace(/[^\d,:]/g, ''), corto = `${l.length}-${[...sello].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36)}`;
   // Con resultados nuevos también hay que rehacer la cuenta: quien estaba sancionado puede haber cumplido
-  if (corto === D.tarjetas.sello && !cambios.some(c => /: \d+-\d+$|^resultado de La Mina/.test(c)) && !process.argv.includes('--comunicados')) return;
+  if (castigos && corto === D.tarjetas.sello && !cambios.some(c => /: \d+-\d+$|^resultado de La Mina/.test(c)) && !process.argv.includes('--comunicados')) return;
   const todas = []; for (let k = 0; k < l.length; k += 8) todas.push(...(await pide(`${API}/wp/v2/posts?include=${l.slice(k, k + 8).map(p => p.id).join()}&per_page=8&_fields=id,content`)).d);
-  const n = L.cuentaTarjetas(todas.flatMap(p => L.sanciones(p.content?.rendered || '', D.equipos)), objetos, ids, N), suma = (t, tope) => ids.reduce((a, i) => a + Object.entries(t.equipos[i].por).reduce((b, [j, v]) => +j <= tope ? b + v[0] + v[1] + v[2] : b, 0), 0);
+  const leidas = todas.flatMap(p => L.sanciones(p.content?.rendered || '', D.equipos)), n = L.cuentaTarjetas(leidas, objetos, ids, N), suma = (t, tope) => ids.reduce((a, i) => a + Object.entries(t.equipos[i].por).reduce((b, [j, v]) => +j <= tope ? b + v[0] + v[1] + v[2] : b, 0), 0);
   const viejo = suma(D.tarjetas, D.tarjetas.hasta), nuevo = suma(n, D.tarjetas.hasta);
   if (n.hasta < D.tarjetas.hasta || nuevo < viejo * 0.95 || nuevo > viejo * 1.1 + 12) throw new Error(`las cuentas no cuadran: había ${viejo} tarjetas hasta la J${D.tarjetas.hasta} y ahora salen ${nuevo}`);
+  const c = L.castigos(leidas, objetos, ids, N); if (JSON.stringify(c) !== JSON.stringify(castigos)) { castigos = c; cambios.push('Tarjetas de cada jugador'); }
   tarjetas = { hasta: n.hasta, sello: corto, equipos: n.equipos }; if (JSON.stringify(n.equipos) !== JSON.stringify(D.tarjetas.equipos)) cambios.push(`Tarjetas hasta la J${n.hasta}`);
 });
 
@@ -61,9 +65,10 @@ await intenta('Sanciones', async () => {
 let noticias = D.noticias;
 await intenta('Titulares', async () => { noticias = L.titulares((await pide(`${API}/wp/v2/posts?categories=${CATEGORIA}&per_page=30&_fields=date,link,title`)).d, D.noticias); });
 
-/* goleadores: la lista lleva nombres, así que no se guarda en el repositorio. Está en la web publicada y de ahí se coge mientras no haya otra */
-const web = await intenta('La web publicada', async () => { const r = await fetch(`${direccion()}datos/liga.json?${Date.now()}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return (await r.json()).goleadores ?? null; });
-let gol = web || D.goleadores; const dia = new Date().getUTCDay();
+if (castigos) escribeJson('castigos.json', castigos);
+
+/* goleadores */
+let gol = web?.goleadores || D.goleadores; const dia = new Date().getUTCDay();
 if (!gol || (dia > 0 && dia < 6) || process.argv.includes('--goleadores')) await intenta('La Mina, goleadores', async () => {
   const marcados = Object.fromEntries(N.tabla(objetos, ids).map(r => [r.id, r.gf])), t = await M.pideGoleadores(), nueva = { hasta: t.hasta, equipos: M.goleadores(t.filas, D.equipos, marcados, gol?.equipos) };
   console.log(`La Mina: ${Object.values(nueva.equipos).flat().length} goleadores hasta la J${t.hasta}.${t.json.length ? ` La tabla sale de ${t.json.join(' y ')}` : ''}`);

@@ -1,6 +1,6 @@
 // Lo que pasa en cada partido, según las actas de la federación (asturfutbol.es), con su permiso: goles, cambios, tarjetas y alineaciones.
 // El marcador no se lee de allí, porque el que recibe un programa no es el de verdad: manda siempre el de aquí, y sirve para comprobar los goles.
-import { deQuien, letras, llano } from './lee.mjs';
+import { corto, deQuien, letras } from './lee.mjs';
 import { UA, espera } from './red.mjs';
 
 const WEB = (process.env.ACTAS || 'https://www.asturfutbol.es').replace(/\/+$/, ''), GRUPO = 'cod_primaria=1000120&CodCompeticion=22880347&CodGrupo=23036378&CodTemporada=22&Sch_Codigo_Delegacion=1';
@@ -9,15 +9,6 @@ export const JORNADA = j => `${WEB}/pnfg/NPcd/NFG_CmpJornada?${GRUPO}&CodJornada
 /* ---------- sin red: interpretar ---------- */
 const limpio = h => letras(h.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[\s\u00a0]+/g, ' ').trim();
 const club = (t, equipos) => deQuien(limpio(t).replace(/\s*"?\s*\b([A-Z])\s*"?$/, ' "$1"'), equipos); // «Salas C.D. A» → sal
-// Las actas mezclan apellidos con tilde y sin ella: a los más corrientes se les pone
-const TILDE = Object.fromEntries('Álvarez Benítez Díaz Díez Domínguez Fernández García Gómez González Gutiérrez Hernández Ibáñez Jiménez López Márquez Martín Martínez Méndez Menéndez Muñiz Núñez Peláez Pérez Ramírez Rodríguez Sánchez Suárez Vázquez Velázquez Adán Adrián Álex Andrés Ángel Aarón César Cristóbal Germán Héctor Iván Jesús Joaquín José Julián Martín Matías Nicolás Óscar Ramón Raúl Rubén Saúl Sebastián Tomás Víctor Álvaro'.split(' ').map(n => [llano(n), n]));
-const PARTE = /^(de|del|la|las|los|da|do|dos|van|von|el|san|y)$/i;
-const mayus = p => TILDE[llano(p)] || p.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
-// «LOPEZ RODRIGUEZ, MANUEL» → «Manuel López». El primer apellido lleva sus partículas: «DE LA FUENTE GIL» → «de la Fuente»
-export function corto(t) {
-  const [ap, no = ''] = t.replace(/\s+/g, ' ').trim().split(/\s*,\s*/), a = ap.split(' '); let k = 0; while (k < a.length - 1 && PARTE.test(a[k])) k++;
-  return [...no.split(' ').filter(Boolean).map(mayus), ...a.slice(0, k + 1).map(p => PARTE.test(p) ? p.toLowerCase() : mayus(p))].join(' ');
-}
 // El descuento va en los decimales: «90'+3» es 90.03
 const MIN = /\(\s*(\d{1,3})\s*'?\s*(?:\+\s*(\d{1,2})\s*'?)?\s*\)/, minuto = t => { const m = MIN.exec(t); return m ? +m[1] + (+m[2] || 0) / 100 : null; }, sinMin = t => t.replace(MIN, '').trim();
 

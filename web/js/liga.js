@@ -66,6 +66,8 @@ export function recalcula() {
   // La última jornada con más de la mitad de los partidos jugados: la que se enseña como «última»
   S.ult = Math.max(1, ...Array.from({ length: 30 }, (_, k) => k + 1).filter(j => js.filter(p => p.j === j).length > 3));
   S.tabla = N.tabla(S.partidos, IDS); S.fila = Object.fromEntries(S.tabla.map(r => [r.id, r]));
+  // Las tarjetas de cada jugador: { n nombre, e equipo, am amarillas, ex expulsiones, pend partidos de sanción, aper si está a una amarilla }
+  S.castigos = IDS.flatMap(e => (DATOS.castigos?.[e] || []).map(([n, am, ex, pend, aper]) => ({ n, e, am, ex, pend, aper }))).sort((a, b) => b.am + b.ex - a.am - a.ex || b.ex - a.ex || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
   S.conActa = new Set(DATOS.conActa || []);
   // Los goleadores, de más a menos; los empatados comparten puesto
   S.marcanHasta = DATOS.goleadores?.hasta || null; S.marcan = IDS.flatMap(e => (DATOS.goleadores?.equipos[e] || []).map(([n, g]) => ({ n, g, e }))).sort((a, b) => b.g - a.g || S.fila[a.e].pos - S.fila[b.e].pos || a.n.localeCompare(b.n, 'es'));
