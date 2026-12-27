@@ -20,10 +20,10 @@ test('cada acta va con el local de antes y el visitante de después', () => {
   const e = n => `<a href="NFG_VisEquipos?cod=1&Codigo_Equipo=2"> ${n} </a>`, c = n => `<a href="/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1&CodActa=${n}&cod_acta=${n}"></a>`;
   assert.deepEqual(actasDe(`${e('Real Tapia C.F. "A"')}${c(11)}${e('U.D. La Espina "A"')}${e('Podes C.F. "A"')}${e('C.D. Los Campos "A"')}${e('La Caridad C.F. "A"')}${c(12)}${e('Boal C.F. "A"')}`, EQ), [{ c: 11, a: 'tap', b: 'esp' }, { c: 12, a: 'car', b: 'boa' }]);
 });
-test('el acta da goles, cambios, tarjetas y alineaciones, y nunca el nombre de una tarjeta', () => {
+test('el acta da goles, cambios, tarjetas y alineaciones', () => {
   const e = encaja(leeActa(acta(GOLES), EQ), { a: 'car', b: 'his', x: 2, y: 1 });
   assert.deepEqual(e.g, [[45.02, 1, 'Pepe Inventado', ''], [50, 0, 'Ana Suplente', 'p'], [80, 0, 'Pepe Inventado', 'o']]);
-  assert.deepEqual(e.c, [[60, 0, 'Ana Suplente', 'Pepe Inventado']]); assert.deepEqual(e.t, [[70, 1, 'r'], [90.03, 0, 'a']]);
+  assert.deepEqual(e.c, [[60, 0, 'Ana Suplente', 'Pepe Inventado']]); assert.deepEqual(e.t, [[70, 1, 'r', 'Pepe Inventado'], [90.03, 0, 'a', 'Pepe Inventado']]);
   assert.deepEqual(e.l.map(l => l.map(q => q.length)), [[11, 1], [11, 0]]);
 });
 test('si los goles no son los del marcador, no se enseñan; y si aquí el campo es el otro, se da la vuelta', () => {

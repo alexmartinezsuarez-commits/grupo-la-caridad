@@ -1,4 +1,4 @@
-// Lo que pasó en un partido, minuto a minuto, y quién jugó. Sale del acta de la federación; las tarjetas van sin nombre.
+// Lo que pasó en un partido, minuto a minuto, y quién jugó. Sale del acta de la federación.
 import { S, nomT, nom } from '../liga.js';
 import { esc, panel } from '../piezas.js';
 import { escudo } from '../escudos.js';
@@ -9,7 +9,7 @@ const cab = p => `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span
 const fuente = A => `<p class="nota">Del acta de la <a href="https://www.asturfutbol.es/pnfg/NPcd/NFG_CmpPartido?cod_primaria=1000120&amp;CodActa=${A.n}&amp;cod_acta=${A.n}" target="_blank" rel="noopener">Federación Asturiana</a>.</p>`;
 
 function hechos(p, A) {
-  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${esc(n)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${c === 'r' ? 'Expulsión' : 'Amarilla'}</span>` }))];
+  const m = [0, 0], l = [...(A.g || []).map(([t, s, n, k]) => ({ t, s, o: 0, h: () => { m[s]++; return `<b>${esc(n)}</b>${k === 'p' ? ' <small>de penalti</small>' : k === 'o' ? ' <small>en propia puerta</small>' : ''}`; }, gol: true })), ...A.t.map(([t, s, c, n]) => ({ t, s, o: 1, h: () => `<span><i class="tar ${c}"></i>${n ? `<span class="sr">${c === 'r' ? 'Expulsión de' : 'Amarilla a'} </span>${esc(n)}` : c === 'r' ? 'Expulsión' : 'Amarilla'}</span>` }))];
   const cam = new Map(); for (const [t, s, en, sa] of A.c) { const k = `${t}-${s}`; if (!cam.has(k)) cam.set(k, { t, s, o: 2, v: [] }); cam.get(k).v.push([en, sa]); } // los cambios a la vez, juntos
   for (const c of cam.values()) l.push({ ...c, h: () => c.v.map(([en, sa]) => `<span class="cam"><span class="en"><span class="sr">Entra </span>${esc(en)}</span><span class="sa"><span class="sr">Sale </span>${esc(sa)}</span></span>`).join('') });
   l.sort((x, y) => x.t - y.t || x.o - y.o); let des = false, h = '';

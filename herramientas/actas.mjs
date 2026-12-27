@@ -1,6 +1,5 @@
 // Lo que pasa en cada partido, según las actas de la federación (asturfutbol.es), con su permiso: goles, cambios, tarjetas y alineaciones.
 // El marcador no se lee de allí, porque el que recibe un programa no es el de verdad: manda siempre el de aquí, y sirve para comprobar los goles.
-// Las tarjetas se quedan sin nombre: solo el minuto, el color y el equipo.
 import { deQuien, letras, llano } from './lee.mjs';
 import { UA, espera } from './red.mjs';
 
@@ -29,7 +28,7 @@ export function actasDe(html, equipos) {
   const vistas = new Set();
   return [...html.matchAll(/NFG_CmpPartido\?[^"']*?CodActa=(\d+)/g)].filter(m => !vistas.has(m[1]) && vistas.add(m[1])).map(m => ({ c: +m[1], a: orden.filter(q => q.k < m.index).pop()?.i, b: orden.find(q => q.k > m.index)?.i })).filter(x => x.a && x.b && x.a !== x.b);
 }
-// Un acta: { a, b, g: [[minuto, lado, quién, tipo]], c: [[minuto, lado, entra, sale]], t: [[minuto, lado, color]], l: [[titulares], [suplentes]] por lado }
+// Un acta: { a, b, g: [[minuto, lado, quién, tipo]], c: [[minuto, lado, entra, sale]], t: [[minuto, lado, color, quién]], l: [[titulares], [suplentes]] por lado }
 // Lado: 0 el local y 1 el visitante. Tipo de gol: '' normal, 'p' de penalti y 'o' en propia puerta, que cuenta para el otro
 export function leeActa(html, equipos) {
   const [a, b] = [...html.matchAll(/class=["']?font_widget[LV]["']?[^>]*>([\s\S]*?)<\/div>/g)].map(m => club(m[1], equipos)); if (!a || !b) return null;
@@ -42,7 +41,7 @@ export function leeActa(html, equipos) {
   const c = [], t = [], g = [];
   L.forEach((x, s) => {
     for (const m of x.cam.matchAll(/<table\b[\s\S]*?<\/table>/g)) { let en = null, sa = null, mi = null; for (const f of filas(m[0])) { const q = celdas(f)[1] || ''; if (/arrow-left/.test(f)) en = sinMin(q); else if (/arrow-right/.test(f)) sa = sinMin(q); mi ??= minuto(q); } if (en && sa && mi !== null) c.push([mi, s, corto(en), corto(sa)]); }
-    for (const f of filas(x.tar)) { const mi = minuto(limpio(f)), k = /tarj_(\w+)\./.exec(f)?.[1]; if (mi !== null && k) t.push([mi, s, /amar/.test(k) && !/dob|2/.test(k) ? 'a' : 'r']); }
+    for (const f of filas(x.tar)) { const mi = minuto(limpio(f)), k = /tarj_(\w+)\./.exec(f)?.[1]; if (mi !== null && k) t.push([mi, s, /amar/.test(k) && !/dob|2/.test(k) ? 'a' : 'r', corto(sinMin(celdas(f).at(-1) || ''))]); }
   });
   for (const f of goles ? filas(goles.h) : []) {
     const mi = minuto(limpio(f)), n = sinMin(celdas(f).at(-1) || ''); if (mi === null || !n) continue;
@@ -76,10 +75,10 @@ async function pagina(url) {
     if (k === 3) throw new Error(r.ok ? 'contesta vacío' : `contesta ${r.status}`);
   }
 }
-const DIA = 864e5;
+const DIA = 864e5, V = 2; // al cambiar lo que se saca de un acta se sube V, y se vuelven a leer todas
 // antes: { mirado: { jornada: día }, partidos: { id: acta } }. Pide solo las que faltan, las más nuevas primero y con un tope en cada pasada
 export async function pideActas(partidos, equipos, antes, { tope = 40, hoy = Date.now(), aviso = () => {} } = {}) {
-  const o = { mirado: { ...antes?.mirado }, partidos: { ...antes?.partidos } }, nuevas = [], falta = p => !o.partidos[p.id]?.g, jug = partidos.filter(p => p.x !== null); let n = 0, fallos = 0;
+  const o = { v: V, mirado: antes?.v === V ? { ...antes.mirado } : {}, partidos: { ...antes?.partidos } }, nuevas = [], falta = p => !o.partidos[p.id]?.g || o.partidos[p.id].v !== V, jug = partidos.filter(p => p.x !== null); let n = 0, fallos = 0;
   for (const j of [...new Set(jug.filter(falta).map(p => p.j))].sort((a, b) => b - a)) {
     const l = jug.filter(p => p.j === j && falta(p)), reciente = l.some(p => hoy - Date.parse(p.f) < 10 * DIA); if (n >= tope) break;
     if (!reciente && hoy - Date.parse(o.mirado[j] || 0) < 7 * DIA) continue; // lo que lleva días sin salir se mira una vez por semana
@@ -88,7 +87,7 @@ export async function pideActas(partidos, equipos, antes, { tope = 40, hoy = Dat
       const q = hay.find(x => (x.a === p.a && x.b === p.b) || (x.a === p.b && x.b === p.a)); if (!q) continue; if (n >= tope) { quedan = true; break; } n++;
       try {
         const e = encaja(leeActa(await pagina(ACTA(q.c)), equipos), p); if (!e) { aviso(`Acta de ${p.id}: no se entiende`); continue; } if (!e.g) aviso(`Acta de ${p.id}: los goles no son los del marcador`);
-        const v = { n: q.c, ...e }; if (JSON.stringify(v) !== JSON.stringify(o.partidos[p.id])) { o.partidos[p.id] = v; nuevas.push(p.id); }
+        const v = { v: V, n: q.c, ...e }; if (JSON.stringify(v) !== JSON.stringify(o.partidos[p.id])) { o.partidos[p.id] = v; nuevas.push(p.id); }
       } catch (e) { aviso(`Acta de ${p.id}: ${e.message}`); quedan = true; if (++fallos === 3) return { actas: o, nuevas }; } // si no quiere contestar, no se insiste
     }
     if (!quedan) o.mirado[j] = new Date(hoy).toISOString().slice(0, 10);
