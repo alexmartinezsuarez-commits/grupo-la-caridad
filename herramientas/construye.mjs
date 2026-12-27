@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { RAIZ, ruta, datos, direccion } from './comun.mjs';
+import { RAIZ, ruta, datos, direccion, leeJson } from './comun.mjs';
 import { prevision } from './prevision.mjs';
 import { ics } from '../web/js/ics.js';
 import * as L from '../web/js/liga.js';
@@ -11,11 +11,12 @@ import * as L from '../web/js/liga.js';
 export function oficiales(dir = ruta('web', 'escudos')) { // equipos con su escudo de verdad: hacen falta los dos tamaños
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^[a-z]{3}\.webp$/.test(f) && fs.existsSync(path.join(dir, 'm', f))).map(f => f.slice(0, 3)).sort() : [];
 }
-export function liga() { const d = datos(); return { ...d, prevision: prevision(d), oficiales: oficiales() }; }
+export function liga() { const d = datos(); return { ...d, prevision: prevision(d), oficiales: oficiales(), conActa: Object.keys(leeJson('actas.json', { partidos: {} }).partidos) }; }
 
 export function construye(dist = ruta('dist')) {
   const web = direccion(), d = liga(); fs.rmSync(dist, { recursive: true, force: true }); fs.cpSync(ruta('web'), dist, { recursive: true });
   fs.mkdirSync(path.join(dist, 'datos'), { recursive: true }); fs.writeFileSync(path.join(dist, 'datos', 'liga.json'), JSON.stringify(d));
+  fs.writeFileSync(path.join(dist, 'datos', 'actas.json'), JSON.stringify(leeJson('actas.json', { partidos: {} })));
 
   // Calendarios: uno por equipo
   L.pon(d); const { S, N, IDS } = L, sello = d.hecho.actualizado.replace(/[-:]|\.\d+/g, ''); fs.mkdirSync(path.join(dist, 'calendario'), { recursive: true });
@@ -25,7 +26,7 @@ export function construye(dist = ruta('dist')) {
   // Copia para usarla sin conexión: la lista de archivos y una versión que cambia cuando cambia algo
   const sw = path.join(dist, 'sw.js');
   if (fs.existsSync(sw)) {
-    const l = [], anda = x => { for (const e of fs.readdirSync(path.join(dist, x), { withFileTypes: true })) { const r = path.posix.join(x, e.name); if (e.isDirectory()) anda(r); else if (/\.(js|css|woff2|svg|webp|json|webmanifest)$/.test(r) && r !== 'sw.js' && r !== 'datos/liga.json') l.push(r); } }; anda('');
+    const l = [], anda = x => { for (const e of fs.readdirSync(path.join(dist, x), { withFileTypes: true })) { const r = path.posix.join(x, e.name); if (e.isDirectory()) anda(r); else if (/\.(js|css|woff2|svg|webp|json|webmanifest)$/.test(r) && r !== 'sw.js' && !r.startsWith('datos/')) l.push(r); } }; anda('');
     const h = createHash('sha256'); for (const f of [...l, 'index.html']) h.update(fs.readFileSync(path.join(dist, f)));
     fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace("'__VERSION__'", JSON.stringify(h.digest('hex').slice(0, 12))).replace("'__ARCHIVOS__'", JSON.stringify(['./', ...l])));
   }

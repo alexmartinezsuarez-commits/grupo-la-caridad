@@ -33,7 +33,7 @@ function leer() {
 }
 function centra() { for (const e of $$('.pest [aria-current],.fichas:not(.envuelve) [aria-pressed=true]')) { const c = e.parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect(); c.scrollLeft += a.left - b.left - (b.width - a.width) / 2; } }
 function pinta(r) {
-  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r;
+  const v = PAGINAS[r.n](r.a) || PAGINAS.inicio(); ahora = r; if (r.n === 'partido' && !actas) pideActas();
   $('#vista').innerHTML = v.html; monta($('#vista'), v.graf || {}); document.title = r.n === 'inicio' ? 'Grupo de La Caridad' : `${v.titulo} | Grupo de La Caridad`;
   for (const a of $$('[data-nav]')) if (a.dataset.nav === v.nav) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   centra();
@@ -97,9 +97,15 @@ document.addEventListener('change', e => {
 /* ---------- datos ---------- */
 let visto = Date.now();
 export async function trae() { const r = await fetch('datos/liga.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+// Las actas van aparte, para que la web abra igual de rápido: se piden al entrar en el primer partido jugado
+let actas = null;
+function pideActas() {
+  if (window.LIGA || !S.conActa.size) return;
+  actas ??= fetch('datos/actas.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { S.actas = d.partidos; }).catch(() => { actas = null; S.actas ??= {}; }).then(() => { if (ahora?.n === 'partido') repinta(); });
+}
 async function refresca() { // al volver a la web después de un rato, por si hay resultados nuevos
   if (window.LIGA || document.hidden || Date.now() - visto < 6e5) return; visto = Date.now();
-  try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); marco(); repinta(); avisa('Hay datos nuevos.'); } } catch { /* sin conexión: valen los de antes */ }
+  try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); actas = null; marco(); repinta(); avisa('Hay datos nuevos.'); } } catch { /* sin conexión: valen los de antes */ }
 }
 // Al publicarse una versión nueva, la página se recarga sola: en cuanto llega, si aún no se ha tocado nada, o al salir de la web y volver
 function renueva(sw) {

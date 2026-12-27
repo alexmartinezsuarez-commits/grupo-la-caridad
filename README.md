@@ -9,7 +9,7 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 ## Qué tiene
 
 - **Inicio**: el próximo partido, la clasificación y cómo llega el equipo. Se puede poner cualquier otro equipo en la portada.
-- **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha y se puede compartir como imagen.
+- **Partidos**: las treinta jornadas, con el pronóstico de los que faltan y lo más llamativo de los jugados. Cada partido tiene su ficha, con el minuto a minuto y las alineaciones si ya se ha jugado, y se puede compartir como imagen.
 - **Tabla**: total, en casa, fuera y últimas cinco, con los cinco últimos resultados de cada equipo por colores, y la evolución por jornadas.
 - **Estadísticas**: goles de cada equipo, goleadores del grupo, las rachas más largas partido a partido y tarjetas.
 - **Previsión**: cómo puede acabar la liga, a quién animar esta jornada, qué pasaría si… y un cara a cara.
@@ -20,10 +20,11 @@ Web con los resultados, la clasificación, las estadísticas y las previsiones d
 
 `.github/workflows/web.yml` busca datos nuevos cada media hora los sábados por la tarde y los domingos, y dos o tres veces al día entre semana. Si no hay nada nuevo, no vuelve a publicar. Si hay cambios los guarda en `datos/`, rehace las previsiones y publica la web. Se puede lanzar a mano en la pestaña *Actions* → *Actualizar y publicar la web* → *Run workflow*.
 
-Hay dos webs de origen, y cada pasada les hace nueve o diez consultas en total, con pausas y diciendo quién pregunta:
+Hay tres webs de origen. A las dos primeras, cada pasada les hace nueve o diez consultas en total, con pausas y diciendo quién pregunta:
 
 - [futbolasturiano.es](https://www.futbolasturiano.es/): resultados, calendario, campos, sanciones y titulares. La clasificación se recalcula partido a partido y se compara con la que publica.
 - [La Mina del Fútbol](https://www.laminadelfutbol.es/3rffpa/g3), con su permiso: los goleadores, y los resultados y horarios para comprobar los de la otra. Si un marcador o una hora sale antes allí, se coge de allí. De La Mina no se lee nada más, los resultados son una sola petición y la lista de goleadores, que cambia los miércoles, solo se mira entre semana.
+- [asturfutbol.es](https://www.asturfutbol.es/), la federación, con su permiso: las actas, de las que salen los goles con su minuto, los cambios, las tarjetas y las alineaciones. Cada acta se lee una vez, con pausas y con un tope de cuarenta en cada pasada. El marcador no se coge de allí: los goles del acta tienen que cuadrar con el que ya hay y, si no, no se enseñan.
 
 Cuando no dicen lo mismo, en los marcadores vale futbolasturiano.es, y en la hora y el campo, La Mina. El campo lo dice el partido de la ida, y el de la vuelta se juega en el otro. La ficha del partido lo avisa hasta que alguien que lo sabe lo confirma en `datos/aclarado.json`.
 
@@ -62,6 +63,7 @@ Si llevas un club y prefieres que no salga el vuestro, abre una incidencia y se 
 En este repositorio no hay nombres de jugadores.
 
 - **Tarjetas**: es fútbol aficionado, así que se guardan y se enseñan contadas por equipo. Los comunicados se leen para hacer la cuenta, pero ningún nombre llega a `datos/`.
+- **Actas**: van en `datos/actas.json`, que tampoco se guarda aquí, solo en la web publicada. Las tarjetas se quedan sin nombre.
 - **Goleadores**: la web los enseña con el nombre que les pone La Mina del Fútbol. La lista va en la web publicada y no se guarda aquí (`datos/goleadores.json` está en `.gitignore`), para que quien pida a La Mina que lo quite desaparezca también de esta web, sin dejar rastro en el historial.
 
 ## Créditos

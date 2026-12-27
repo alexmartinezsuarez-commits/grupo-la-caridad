@@ -1,5 +1,5 @@
 // Busca resultados, horarios, sanciones y titulares nuevos en futbolasturiano.es, los comprueba con La Mina del Fútbol,
-// que además pone los goleadores, y lo guarda todo en datos/.
+// que además pone los goleadores, añade las actas de la federación y lo guarda todo en datos/.
 // Pide lo mínimo: ocho o nueve consultas en cada pasada, con pausas, y los comunicados y los goleadores solo cuando toca.
 // Si una web de origen no contesta o lo que llega no cuadra, se queda con lo que había.
 // Uso: node herramientas/actualiza.mjs [--comunicados] [--goleadores]
@@ -7,6 +7,7 @@ import { datos, leeJson, escribeJson, conMina, direccion } from './comun.mjs';
 import { pide, UA } from './red.mjs';
 import * as L from './lee.mjs';
 import * as M from './mina.mjs';
+import { pideActas } from './actas.mjs';
 import * as N from '../web/js/nucleo.js';
 
 const API = 'https://www.futbolasturiano.es/wp-json', LIGA = 650, TEMPORADA = 403, TABLA = 18572, CATEGORIA = 23, PAGINA = 'https://www.futbolasturiano.es/categoria/3asturfutbol/';
@@ -70,6 +71,13 @@ if (!gol || (dia > 0 && dia < 6) || process.argv.includes('--goleadores')) await
   if (JSON.stringify(nueva) !== JSON.stringify(gol)) { gol = nueva; cambios.push(`Goleadores hasta la J${t.hasta}`); }
 });
 if (gol) escribeJson('goleadores.json', gol);
+
+/* actas de la federación: también llevan nombres, así que se guardan igual que los goleadores, solo en la web publicada */
+await intenta('Actas', async () => {
+  const r = await fetch(`${direccion()}datos/actas.json?${Date.now()}`, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok && r.status !== 404) throw new Error(`la web publicada contesta ${r.status}`);
+  const antes = r.ok ? await r.json() : leeJson('actas.json', null); if (antes) escribeJson('actas.json', antes);
+  const { actas, nuevas } = await pideActas(objetos, D.equipos, antes, { aviso: a => avisos.push(a) }); escribeJson('actas.json', actas); if (nuevas.length) cambios.push(`Actas: ${nuevas.join(', ')}`);
+});
 
 escribeJson('partidos.json', filas); if (mina) escribeJson('mina.json', mina); escribeJson('tarjetas.json', tarjetas); if (escribeJson('noticias.json', noticias)) cambios.push('Titulares');
 const h = leeJson('hecho.json'), hecho = { actualizado: cambios.length ? new Date().toISOString().replace(/\.\d+/, '') : h.actualizado, distinta: dif ?? h.distinta ?? [] }; escribeJson('hecho.json', hecho);

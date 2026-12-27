@@ -4,6 +4,7 @@ import { esc, May, panel, enlace, duelo, cuandoTxt, reparto, suyo, lista, frente
 import { ganchos } from '../ui.js';
 import { escudo } from '../escudos.js';
 import { deDos } from './goleadores.js';
+import { delActa } from './acta.js';
 
 const pts5 = i => S.hist[i].slice(-5).reduce((a, m) => a + (m.r === 'G' ? 3 : m.r === 'E' ? 1 : 0), 0);
 export function comparacion(a, b, { sede = false } = {}) {
@@ -37,12 +38,15 @@ export function partido(id) {
   const bot = `<button class="bot sec" data-comparte="partido" data-id="${p.id}">${icono('comparte')}Compartir</button>`;
   const cab = duelo(p, { h1: `<h1 class="sr">${nom(p.a)} – ${nom(p.b)}, jornada ${p.j}</h1>`, dentro: `<p class="cuando">${j ? `Jornada ${p.j}. ${May(fLarga(p.f))}.${p.solo ? ' Resultado de La Mina del Fútbol.' : p.duda?.r ? ` En La Mina del Fútbol pone ${p.duda.r.join('–')}.` : ''}` : `Jornada ${p.j}. ${cuandoTxt(p)}`}</p>${j ? '' : reparto(p, q, true)}<div class="bots" style="justify-content:center">${bot}${j ? '' : `<a class="bot sec" href="${mapaDe(p.a)}" target="_blank" rel="noopener">Cómo llegar</a>`}</div>` });
   const acierto = q && j ? (() => { const v = sg === '1' ? q.p1 : sg === 'X' ? q.px : q.p2; return panel(q.fav === sg ? 'El pronóstico acertó' : v < 0.2 ? 'Una sorpresa' : 'El pronóstico falló', `<p>Antes de jugarse, ${sg === 'X' ? 'el empate tenía' : `la victoria ${delC(sg === '1' ? p.a : p.b)} ${nomT(sg === '1' ? p.a : p.b)} tenía`} un ${pc(v)} de opciones.</p>${reparto(p, q)}<p class="nota">Calculado solo con las jornadas anteriores.</p>`); })() : '';
+  const [pasa, onces] = j ? delActa(p) : ['', ''];
   const html = `${cab}
 <div class="cuerpo dos mezcla"><div class="col">
-  ${j ? acierto.replace('class="panel ', 'class="panel o1 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o7 sube' })}
+  ${pasa}
+  ${j ? acierto.replace('class="panel ', 'class="panel o3 ') : panel('Marcadores más probables', `${cifras(top.map(([v, x, y]) => [`${x}\u2013${y}`, `sale el ${pc(v)} de las veces`]), 3).replace('--m:3', '--n:3;--m:3')}${marcadores(p, q)}<p class="nota">En vertical, los goles ${delC(p.a)} ${nomT(p.a)}; en horizontal, los ${delC(p.b)} ${nomT(p.b)}. Cada casilla, su probabilidad en tanto por ciento. De media se esperan ${n1(q.l1)} y ${n1(q.l2)} goles.</p>`, { cl: 'o7 sube' })}
   ${panel(j ? 'Los dos equipos, hoy' : 'Cómo llegan', `<div class="cabdos"><span>${escudo(p.a, 26)}${nomT(p.a)}</span><span>${nomT(p.b)}${escudo(p.b, 26)}</span></div>${comparacion(p.a, p.b, { sede: !j })}`, { cl: 'o3' })}
   ${!j && marcan(p.a).length && marcan(p.b).length ? panel('Quién marca los goles', deDos(p.a, p.b), { mas: enlace('#goleadores', 'Goleadores'), cl: 'o3' }) : ''}
 </div><div class="col">
+  ${onces}
   ${j ? '' : enJuego(p).replace('class="panel ', 'class="panel o8 sube ')}
   ${ganchos.partido?.(p) || ''}
   ${[p.a, p.b].map(i => { const l = antes(i); return l.length ? panel(`Los ${NUM[l.length]} ${j ? 'anteriores' : 'últimos'} ${del(i)}`, lista(l, m => suyo(m.p, i)), { mas: enlace(`#equipo-${i}`, 'Ficha'), cl: 'o4' }) : ''; }).join('')}
