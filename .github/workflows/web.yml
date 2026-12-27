@@ -27,9 +27,11 @@ jobs:
     timeout-minutes: 15
     environment:
       name: github-pages
-      url: ${{ steps.publica.outputs.page_url }}
+      url: ${{ steps.publica.outputs.page_url || steps.otra.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }} # lo último de la rama, que puede traer datos guardados mientras esta pasada esperaba
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -46,7 +48,7 @@ jobs:
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add datos
             git commit -m "Datos a $(TZ=Europe/Madrid date '+%d/%m/%Y %H:%M')"
-            git pull --rebase --autostash
+            git pull --rebase --autostash -X theirs
             git push
           fi
       - name: Ver si hay algo que publicar
@@ -69,4 +71,12 @@ jobs:
       - name: Publicar
         id: publica
         if: steps.falta.outputs.publica == 'true'
+        continue-on-error: true # a veces GitHub contesta que se pruebe más tarde
+        uses: actions/deploy-pages@v5
+      - name: Esperar para el segundo intento
+        if: steps.publica.outcome == 'failure'
+        run: sleep 60
+      - name: Publicar, segundo intento
+        id: otra
+        if: steps.publica.outcome == 'failure'
         uses: actions/deploy-pages@v5
