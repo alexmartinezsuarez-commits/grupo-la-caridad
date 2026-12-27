@@ -103,18 +103,30 @@ async function refresca() { // al volver a la web después de un rato, por si ha
   if (window.LIGA || document.hidden || Date.now() - visto < 6e5) return; visto = Date.now();
   try { const d = await trae(); if (d.hecho.actualizado !== S.hecho.actualizado) { pon(d); marco(); repinta(); avisa('Hay datos nuevos.'); } } catch { /* sin conexión: valen los de antes */ }
 }
+// Al publicarse una versión nueva, la página se recarga sola: en cuanto llega, si aún no se ha tocado nada, o al salir de la web y volver
+function renueva(sw) {
+  let tocada = false, nueva = false, mirado = Date.now(); const habia = !!sw.controller;
+  const recarga = () => { nueva = false; history.replaceState({ ...history.state, y: scrollY }, ''); location.reload(); };
+  for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { tocada = true; }, { passive: true });
+  sw.addEventListener('controllerchange', () => { if (!habia) return; if (tocada && !document.hidden) nueva = true; else recarga(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return; if (nueva) return recarga(); tocada = false;
+    if (Date.now() - mirado > 6e4) { mirado = Date.now(); sw.getRegistration().then(r => r?.update()).catch(() => {}); }
+  });
+  sw.register('sw.js').catch(() => {});
+}
 export async function arranca(extra) {
   try { pon(window.LIGA || await trae(), extra); } catch {
     $('#vista').innerHTML = '<div class="cuerpo"><section class="panel"><h1>No han llegado los datos</h1><p>Comprueba la conexión y vuelve a cargar la página.</p><div class="bots"><button class="bot" onclick="location.reload()">Volver a cargar</button></div></section></div>'; return;
   }
   usaOficiales(window.LIGA?.oficiales || S.oficiales); $('#simbolos').innerHTML = simbolos();
-  marco(); tema(); pinta(leer()); globos();
+  marco(); tema(); pinta(leer()); globos(); if (history.state?.y) scrollTo(0, history.state.y);
   new ResizeObserver(([e]) => raiz.style.setProperty('--cab', `${e.target.offsetWidth}px`)).observe($('.cabecera')); // en el móvil, los botones de arriba van al final de la tira de escudos
   history.scrollRestoration = 'manual';
   addEventListener('hashchange', () => va(history.state?.y || 0)); // al volver atrás, a la altura en la que estaba
   const colores = () => { marco(); tema(); repinta(); }; matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colores); new MutationObserver(colores).observe(raiz, { attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', refresca); document.fonts?.ready.then(centra);
-  if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) renueva(navigator.serviceWorker);
 }
 export function rehace(extra) { pon(window.LIGA, extra); marco(); repinta(); }
 if (!window.LIGA?.privada) arranca();
