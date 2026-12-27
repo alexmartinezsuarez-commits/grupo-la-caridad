@@ -3,7 +3,7 @@ import { S, N, nom, pc, pron, fLarga, provisional, campo } from './liga.js';
 import { pareja, May } from './piezas.js';
 import { escudoSVG, esOficial, archivo } from './escudos.js';
 import { tela } from './camisetas.js';
-import { ganchos } from './ui.js';
+import { ganchos, ui } from './ui.js';
 
 const PIZ = '#1b2833', CAL = '#f3f6f8', CAL2 = '#a9bac6';
 const imagen = svg => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; });
@@ -45,17 +45,19 @@ async function imagenPartido(p) {
   pie(pon, W, H - 50); return c;
 }
 const signo = v => v > 0 ? `+${v}` : String(v).replace('-', '\u2212');
-const COL = [['PJ', 606, r => r.pj], ['G', 658, r => r.g], ['E', 702, r => r.e], ['P', 752, r => r.p], ['GF', 822, r => r.gf], ['GC', 892, r => r.gc], ['DG', 972, r => signo(r.dg)]];
+// La tabla se comparte como se ve: la de siempre o la extendida. Dónde va cada cosa y a qué tamaño
+const CORTA = { pos: [92, 36], esc: [120, 7, 51, 60], nom: [200, 38, 280, 'semi-expanded'], racha: [500, 31, 25, 24, 24], fin: 652, rot: 28, t: 34, pts: [1010, 42], col: [['PJ', 742, r => r.pj], ['DG', 872, r => signo(r.dg)]] };
+const TODA = { pos: [82, 34], esc: [103, 9, 48, 56], nom: [170, 36, 262, 'normal'], racha: [446, 22, 23, 17, 28], fin: 551, rot: 27, t: 32, pts: [1048, 40], col: [['PJ', 606, r => r.pj], ['G', 658, r => r.g], ['E', 702, r => r.e], ['P', 752, r => r.p], ['GF', 822, r => r.gf], ['GC', 892, r => r.gc], ['DG', 972, r => signo(r.dg)]] };
 async function imagenTabla() {
-  const W = 1080, H = 1500, { c, g, pon } = lienzo(W, H), al = 74, y0 = 236, es = await Promise.all(S.tabla.map(r => imgEscudo(r.id, 0)));
+  const F = ui.toda ? TODA : CORTA, W = 1080, H = 1500, { c, g, pon } = lienzo(W, H), al = 74, y0 = 236, es = await Promise.all(S.tabla.map(r => imgEscudo(r.id, 0)));
   pon('Clasificación', 60, 104, { t: 68, peso: 800, ancho: 'expanded' }); pon(`Tercera Asturfútbol, Grupo 3. Tras la jornada ${S.ult}`, 60, 158, { t: 34, color: CAL2 });
-  [['Últimos 5', 551], ...COL, ['Pts', 1048]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: 27, color: CAL2, a: 'right' }));
+  [['Últimos 5', F.fin], ...F.col, ['Pts', F.pts[0]]].forEach(([t, x]) => pon(t, x, y0 - 20, { t: F.rot, color: CAL2, a: 'right' }));
   S.tabla.forEach((r, k) => {
     const y = y0 + al * k, yo = r.id === S.yo; g.fillStyle = yo ? '#a3151c' : k % 2 ? '#202e3a' : '#1b2833'; g.fillRect(0, y, W, al);
     if (r.pos < 6) { g.fillStyle = r.pos === 1 ? '#35b27a' : '#2b6a4d'; g.fillRect(0, y, 14, al); }
-    pon(String(r.pos), 82, y + 49, { t: 34, peso: 700, a: 'right' }); g.drawImage(es[k], 103, y + 9, 48, 56); pon(nom(r.id), 170, y + 49, { t: 36, peso: yo ? 800 : 600, max: 262 });
-    S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(446 + 22 * n, y + 23, 17, 28, 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
-    for (const [, x, v] of COL) pon(String(v(r)), x, y + 49, { t: 32, color: yo ? CAL : CAL2, a: 'right' }); pon(String(r.pts), 1048, y + 51, { t: 40, peso: 850, a: 'right' });
+    pon(String(r.pos), F.pos[0], y + 50, { t: F.pos[1], peso: 700, a: 'right' }); g.drawImage(es[k], F.esc[0], y + F.esc[1], F.esc[2], F.esc[3]); pon(nom(r.id), F.nom[0], y + 50, { t: F.nom[1], peso: yo ? 800 : 600, max: F.nom[2], ancho: F.nom[3] });
+    S.hist[r.id].slice(-5).forEach((m, n) => { g.beginPath(); g.roundRect(F.racha[0] + F.racha[1] * n, y + F.racha[2], F.racha[3], F.racha[4], 5); g.fillStyle = { G: '#2f9d63', E: '#f2b91d', P: '#e0525b' }[m.r]; g.fill(); if (yo) { g.lineWidth = 2; g.strokeStyle = CAL; g.stroke(); } });
+    for (const [, x, v] of F.col) pon(String(v(r)), x, y + 50, { t: F.t, color: yo ? CAL : CAL2, a: 'right' }); pon(String(r.pts), F.pts[0], y + 52, { t: F.pts[1], peso: 850, a: 'right' });
   });
   pie(pon, W, H - 32); return c;
 }

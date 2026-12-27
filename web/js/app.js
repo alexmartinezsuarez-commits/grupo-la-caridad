@@ -76,6 +76,7 @@ document.addEventListener('click', e => {
   if (b.id === 'tema') return tema(true);
   if (d.sigue) { sigue(d.sigue); marco(); avisa(d.sigue === 'car' ? 'La portada vuelve a ser la de La Caridad.' : `La portada ahora sigue ${nom(d.sigue).startsWith('L') && /^(La|Los) /.test(nom(d.sigue)) ? 'a' : 'al'} ${nom(d.sigue)}.`); return repinta(); }
   if (d.sede) { ui.sede = d.sede; return repinta(); }
+  if ('vista' in d) { ui.toda = !ui.toda; guarda('toda', ui.toda); return repinta(); }
   if (d.evo) { ui.evo = d.evo; return repinta(); }
   if (d.sel) { const k = ui.sel.indexOf(d.sel); if (k >= 0) { if (ui.sel.length > 1) ui.sel.splice(k, 1); } else { ui.sel.push(d.sel); if (ui.sel.length > 4) ui.sel.splice(ui.sel[0] === S.yo ? 1 : 0, 1); } return repinta(); }
   if (d.metrica) { ui.metrica = d.metrica; $$('[data-metrica]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#lista-goles').innerHTML = listaGoles(); return centra(); }
